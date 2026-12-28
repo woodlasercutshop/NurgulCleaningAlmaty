@@ -1,0 +1,19 @@
+// Связь экрана с правилами сервиса и хранилище фото.
+import { store } from './util.js';
+
+const C = globalThis.NK || {}, fail = c => Object.assign(new Error(c), { code: c });
+export const session = { token: store.get('token'), user: null };
+export const setSession = r => { session.token = r?.token || null; session.user = r?.user || null; r?.token ? store.set('token', r.token) : store.del('token'); };
+
+async function remote(a, p) { let r; try { r = await fetch(`${C.url}/functions/v1/nurgul`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.key }, body: JSON.stringify({ a, t: session.token, p: p || {} }) }); } catch { throw fail('net'); } const j = await r.json().catch(() => ({ error: 'net' })); if (j.error) throw fail(j.error); return j; }
+export const api = remote;
+
+// Фото лежат в закрытом хранилище Supabase.
+const photos = new Map();
+const b64 = async b => { const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+export async function photoPut(id, blob, order) { photos.set(id, blob); return remote('w_upload', { order, id, data: await b64(blob) }); }
+export async function photoGet(id, order) {
+  if (photos.has(id)) return photos.get(id);
+  const r = await remote('c_photo', { order, id }).catch(() => null); if (!r) return null;
+  const b = new Blob([Uint8Array.from(atob(r.data), c => c.charCodeAt(0))], { type: 'image/jpeg' }); photos.set(id, b); return b;
+}
