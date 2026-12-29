@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - run: mkdir /tmp/site && cp -r css fonts icons js *.html *.js *.webmanifest /tmp/site/
+      - run: mkdir /tmp/site && cp -r css fonts icons js video *.html *.js *.webmanifest /tmp/site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/site

@@ -524,7 +524,7 @@ var int = (v, a, b, e = "price") => {
 };
 var color = (v) => /^#[0-9a-f]{6}$/i.test(v || "") ? v.toLowerCase() : "";
 var DAY = /^\d{4}-\d\d-\d\d$/;
-var SECT = ["news", "services", "result", "how", "shop", "levels", "reviews", "business", "faq"];
+var SECT = ["news", "services", "video", "result", "how", "shop", "levels", "reviews", "business", "faq"];
 var pick = (o, ...k) => Object.fromEntries(k.map((x) => [x, o[x]]));
 var Server = class {
   constructor(load, save, demo = null, ip = "") {

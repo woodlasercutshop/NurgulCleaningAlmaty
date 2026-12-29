@@ -56,7 +56,7 @@ document.addEventListener('input', e => { const c = e.target.dataset?.i || e.tar
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'sayT' && matchMedia('(pointer:fine)').matches) { e.preventDefault(); e.target.form.requestSubmit(); } });
 addEventListener('hashchange', async () => { close(); const f = after; after = null; await S.render(); f?.(); });
 const LIVE = /^(orders|order|w_today|w_plan|w_me|job|chat|inbox|admin)$/;
-const live = async () => { if (document.hidden || $('dialog')) return; const ch = await S.poll(), a = document.activeElement; if (ch && LIVE.test(route()[0]) && !(route()[1] === 'edit') && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.value)) S.render(); };
+const live = async () => { if (document.hidden || $('dialog')) return; const ch = await S.poll(), a = document.activeElement; if (ch && LIVE.test(route()[0]) && !['edit', 'help'].includes(route()[1]) && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.value)) S.render(); };
 
 (async () => {
   setLang(lang); 
