@@ -1,6 +1,6 @@
 // Запуск, меню и переходы между экранами.
 import { L, T, html, raw, $, $$, lang, setLang, framed, store } from './util.js';
-import { api, session, setSession } from './api.js';
+import { api, session, setSession, boss } from './api.js';
 import { icon, toast, close, paint, run, errText } from './ui.js';
 import { logo, theme as colors, holiday, bubbles, HOLIDAYS } from './art.js';
 import * as site from './site.js';
@@ -18,7 +18,7 @@ S.go = h => { close(); if (location.hash.slice(1) === h) return S.render(); retu
 S.render = async () => {
   const n = ++seq, [p, a, b] = route(), key = location.hash, role = session.user?.role; let v;
   try {
-    if (p === 'admin') v = role === 'admin' ? await adm.admin(a, b) : (S.go('login'), '');
+    if (p === 'admin') v = boss() ? await adm.admin(a, b) : (S.go('login'), '');
     else if (WRK[p]) v = role === 'worker' ? await WRK[p](a) : (S.go('login'), '');
     else v = await (PUB[p] || site.home)(a);
   } catch (e) { if (e.code === 'auth') { setSession(null); toast(errText('auth'), true); return S.go('login'); } console.error(e); v = html`<div class="in page"><div class="empty">${icon('alert')}<p>${errText(e.code)}</p><a class="b" href="#home">${L('На главную', 'Басты бетке')}</a></div></div>`; }
@@ -30,7 +30,7 @@ S.render = async () => {
 const bd = n => n ? html`<b class="bd">${n}</b>` : '';
 function nav() {
   const [p, a] = route(), r = session.user?.role, t = S.tick;
-  const l = r === 'admin' ? [['admin-home', 'chart', L('Сводка', 'Шолу')], ['admin-orders', 'broom', L('Заказы', 'Тапсырыстар'), t.news], ['admin-plan', 'cal', L('График', 'Кесте')], ['admin-chats', 'chat', L('Чаты', 'Чаттар'), t.chat], ['more', 'more', L('Ещё', 'Тағы'), (t.leads || 0) + (t.codes || 0)]]
+  const l = boss() ? [['admin-home', 'chart', L('Сводка', 'Шолу')], ['admin-orders', 'broom', L('Заказы', 'Тапсырыстар'), t.news], ['admin-plan', 'cal', L('График', 'Кесте')], ['admin-chats', 'chat', L('Чаты', 'Чаттар'), t.chat], ['more', 'more', L('Ещё', 'Тағы'), (t.leads || 0) + (t.codes || 0)]]
     : r === 'worker' ? [['w_today', 'broom', L('Сегодня', 'Бүгін')], ['w_plan', 'cal', L('График', 'Кесте')], ['chat', 'chat', L('Чат', 'Чат'), t.chat], ['inbox', 'bell', L('Новости', 'Жаңалық'), t.unread], ['w_me', 'user', L('Кабинет', 'Кабинет')]]
       : [['home', 'home', L('Главная', 'Басты')], ['services', 'list', L('Услуги', 'Қызмет')], ['book', 'broom', L('Заказать', 'Тапсырыс')], ['orders', 'cal', L('Уборки', 'Тазалық')], ['profile', 'user', r ? L('Кабинет', 'Кабинет') : L('Войти', 'Кіру'), (t.unread || 0) + (t.chat || 0)]];
   const cur = p === 'admin' ? 'admin-' + ({ order: 'orders', chat: 'chats' }[a] || a || 'home') : { service: 'services', order: 'orders', job: 'w_today', login: 'profile' }[p] || p;
@@ -39,7 +39,7 @@ function nav() {
 acts.more = () => { import('./ui.js').then(u => u.modal(L('Меню', 'Мәзір'), html`<nav class="menu">${adm.MENU().filter(m => !['home', 'orders', 'plan', 'chats'].includes(m[0])).map(([k, i, t, n]) => html`<a href="#admin-${k}">${icon(i)}${t}${bd(n)}${icon('next')}</a>`)}<a href="#inbox">${icon('bell')}${L('Уведомления', 'Хабарландырулар')}${bd(S.tick.unread)}${icon('next')}</a></nav>`)); };
 S.shell = () => {
   const h = S.theme(), c = colors(h), r = document.documentElement.style; r.setProperty('--wall', c.wall); r.setProperty('--wall2', c.wall2 || c.wall); r.setProperty('--floor', c.floor); r.setProperty('--wink', c.ink); document.querySelector('meta[name=theme-color]').content = c.wall; document.title = S.cat.settings.company.name;
-  const u = session.user, t = S.tick; $('#top').innerHTML = html`<div class="in"><a class="brand" href="#home">${logo(40)}<b>${S.cat.settings.company.name}</b></a><nav>${u?.role === 'admin' ? html`<a href="#admin">${L('Кабинет', 'Кабинет')}</a>` : u?.role === 'worker' ? html`<a href="#w_today">${L('Сегодня', 'Бүгін')}</a><a href="#w_plan">${L('График', 'Кесте')}</a><a href="#w_me">${L('Кабинет', 'Кабинет')}</a>` : html`<a href="#services">${L('Услуги и цены', 'Қызмет пен баға')}</a><a href="#orders">${L('Мои уборки', 'Тазалықтарым')}</a><a href="#profile">${u ? u.name : L('Войти', 'Кіру')}</a><a class="b" href="#book">${L('Заказать уборку', 'Тапсырыс беру')}</a>`}</nav>${u ? html`<a class="ib" href="#inbox" aria-label="${L('Уведомления', 'Хабарландырулар')}">${icon('bell')}${bd(t.unread)}</a>` : ''}<button class="lang" data-a="lang" aria-label="${L('Перейти на казахский', 'Орысшаға ауысу')}">${lang === 'ru' ? 'ҚАЗ' : 'РУС'}</button></div>`.s;
+  const u = session.user, t = S.tick; $('#top').innerHTML = html`<div class="in"><a class="brand" href="#home">${logo(40)}<b>${S.cat.settings.company.name}</b></a><nav>${boss() ? html`<a href="#admin">${L('Кабинет', 'Кабинет')}</a>` : u?.role === 'worker' ? html`<a href="#w_today">${L('Сегодня', 'Бүгін')}</a><a href="#w_plan">${L('График', 'Кесте')}</a><a href="#w_me">${L('Кабинет', 'Кабинет')}</a>` : html`<a href="#services">${L('Услуги и цены', 'Қызмет пен баға')}</a><a href="#orders">${L('Мои уборки', 'Тазалықтарым')}</a><a href="#profile">${u ? u.name : L('Войти', 'Кіру')}</a><a class="b" href="#book">${L('Заказать уборку', 'Тапсырыс беру')}</a>`}</nav>${u ? html`<a class="ib" href="#inbox" aria-label="${L('Уведомления', 'Хабарландырулар')}">${icon('bell')}${bd(t.unread)}</a>` : ''}<button class="lang" data-a="lang" aria-label="${L('Перейти на казахский', 'Орысшаға ауысу')}">${lang === 'ru' ? 'ҚАЗ' : 'РУС'}</button></div>`.s;
 };
 let last = null, busy = false;
 S.poll = async () => { if (busy) return; busy = true; try { const t = await api('tick'); const ch = JSON.stringify([t.unread, t.chat, t.news, t.leads, t.codes, t.user?.name]) !== JSON.stringify([S.tick.unread, S.tick.chat, S.tick.news, S.tick.leads, S.tick.codes, S.tick.user?.name]); S.tick = t; if (session.token && !t.user) setSession(null); session.user = t.user; if (ch) { S.shell(); nav(); } if (t.last && last !== null && t.last.id !== last) { const x = lang === 'kk' ? t.last.kk : t.last.ru; toast(x); try { if (document.hidden && Notification.permission === 'granted') new Notification(S.cat.settings.company.name, { body: x, icon: 'icons/icon-192.png' }); } catch { /* браузер запрещает уведомления */ } } last = t.last?.id || ''; return ch; } catch { /* следующая попытка через 5 секунд */ } finally { busy = false; } };
