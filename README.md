@@ -11,16 +11,18 @@
 
 Бот отвечает готовыми ответами. Искусственный интеллект выключен. Для включения:
 
-1. Создайте секрет `ANTHROPIC_API_KEY` в Supabase. Ключ в файлы сайта не пишите.
+1. Создайте секрет `ANTHROPIC_API_KEY` на сервере. Ключ в файлы сайта не пишите.
 2. Откройте кабинет, раздел «Бот».
 3. Включите ответы на трудные вопросы.
 
 Услуга платная. Сервер ограничивает её: 30 ответов в день на клиента, 500 ответов в день всего.
 
-Сайт работает на GitHub Pages. Данные хранит Supabase. Сборка не нужна.
+Сайт и данные работают на домашнем сервере. Сервер берёт новую версию из ветки `main` каждые 30 минут. Сборка не нужна.
+
+Старый адрес на GitHub Pages только открывает новый адрес. Его файлы: `server/old-address`. Раздел клининга в Supabase закрыт.
 
 После каждого изменения файлов увеличьте номер в первой строке кода `sw.js`.
 
 Фотографии: Unsplash, лицензия Unsplash. Авторы: Vitaly Gariev, Frames For Your Heart, Łukasz Rawa, Janine Meuche, Daniel Roth, Ilyas Dautov, polina skaia, Anton (uniqueton), PuroClean of Fort Worth, CDC, Giorgio Trovato, Salvo Media LLC, Clay Banks, JESHOOTS.COM. Это фото для оформления. Это не работы компании. Знак компании создан для этого приложения. Шрифты: Golos Text и Montserrat, лицензия OFL. QR-код: qrcode-generator, лицензия MIT.
 
-Папка `server` содержит сервер для Supabase Edge Functions. На сайт она не попадает.
+Папка `server` содержит программу сервера и схему базы. На сайт она не попадает. `nurgul.js` нужен только для Supabase Edge Functions.

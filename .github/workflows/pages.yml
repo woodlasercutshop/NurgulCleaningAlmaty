@@ -19,7 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - run: mkdir /tmp/site && cp -r css fonts icons js video *.html *.js *.webmanifest /tmp/site/
+      # Сайт работает на домашнем сервере. Этот адрес только открывает новый адрес (папка server/old-address).
+      # Вернуть сайт сюда: mkdir /tmp/site && cp -r css fonts icons js video *.html *.js *.webmanifest /tmp/site/
+      - run: mkdir /tmp/site && cp -r icons js/protect.js server/old-address/. /tmp/site/ && cp server/old-address/index.html /tmp/site/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/site

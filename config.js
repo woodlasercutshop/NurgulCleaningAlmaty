@@ -1,3 +1,2 @@
-// Настройки приложения. url: адрес сервера. key: публичный ключ, его видят все браузеры.
-// Секретные ключи сюда не вставляйте.
-window.NK = { url: 'https://diolhyjjjkvzlnxosvpb.supabase.co', key: 'sb_publishable_H8IQTCIM6fjS68jElRstng_bqMXc_MR' };
+// Настройки приложения. api: адрес программы сервера. Домашний сервер ставит свой файл config.js.
+window.NK = { api: '/api/nurgul' };
