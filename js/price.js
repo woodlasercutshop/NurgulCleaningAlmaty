@@ -3,6 +3,8 @@ export const ORDER_LEVELS = ['bronze', 'silver', 'gold', 'premium'];
 export const levelOf = (levels, ltv) => [...levels].sort((a, b) => b.from - a.from).find(l => ltv >= l.from) || levels[0];
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
+export const gear = (cat, service) => (cat.equipment || []).filter(x => x.on !== false).map(x => ({ ...x, fixed: (x.services || []).includes(service) }));
+
 export function quote(cat, d, client) {
   const s = cat.services.find(x => x.id === d.service) || cat.services[0], S = cat.settings;
   const level = levelOf(S.levels, client?.ltv || 0), lines = [], area = clamp(Math.round(+d.area || S.baseArea), 10, 1000);
@@ -24,6 +26,9 @@ export function quote(cat, d, client) {
   const crew = s.kind === 'area' ? Math.max(s.crew, Math.ceil(area / s.crewArea)) : 1;
   if (s.kind === 'area' && hours > s.hours[1]) hours = Math.min(hours, s.hours[1] + 2);
   hours = Math.round(hours * 2) / 2;
+  // Оборудование: входит в услугу или выбрано клиентом. Без тарифа сумма не меняется.
+  const equip = gear(cat, s.id).filter(x => x.fixed || d.equip?.[x.id]).map(x => x.id);
+  for (const x of gear(cat, s.id)) if (equip.includes(x.id) && x.price) add(x.title, Math.round(x.price * (x.unit === 'hour' ? hours : x.unit === 'm2' ? (s.kind === 'area' ? area : 1) : 1)), x.unit === 'hour' ? { ru: `× ${hours} ч`, kk: `× ${hours} сағ` } : x.unit === 'm2' && s.kind === 'area' ? `× ${area} м²` : null);
   const off = [];
   const combo = s.kind === 'area' && furniture ? Math.round(furniture * S.combo / 100) : 0;
   if (combo) off.push({ t: { ru: `Комбо-скидка на химчистку ${S.combo}%`, kk: `Химиялық тазалауға комбо-жеңілдік ${S.combo}%` }, v: combo });
@@ -34,7 +39,9 @@ export function quote(cat, d, client) {
   ].sort((a, b) => b.p - a.p)[0];
   if (best.p && base) off.push({ t: best.t, v: Math.round(base * best.p / 100) });
   let total = base - (best.p ? Math.round(base * best.p / 100) : 0);
+  // Товары магазина. Скидки уборки на товары не действуют.
+  let goods = 0; for (const x of cat.products || []) { const n = clamp(Math.round(+d.products?.[x.id] || 0), 0, 99); if (n && x.on !== false) { goods += x.price * n; add(x.title, x.price * n, `× ${n}`); } } total += goods;
   const points = d.usePoints ? Math.min(client?.points || 0, Math.floor(total * S.pointsMax / 100)) : 0;
   if (points) { off.push({ t: { ru: 'Оплата баллами', kk: 'Ұпаймен төлеу' }, v: points }); total -= points; }
-  return { service: s.id, lines, off, sum, total, points, hours, crew, level: level.id, cashback: Math.round(total * level.cashback / 100), ok: sum > 0 };
+  return { service: s.id, lines, off, sum, total, goods, equip, points, hours, crew, level: level.id, cashback: Math.round(Math.max(0, total - goods) * level.cashback / 100), ok: sum - goods > 0 };
 }

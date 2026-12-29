@@ -9,7 +9,10 @@ export const store = {
 export let lang = store.get('lang', 'ru');
 export const setLang = l => { lang = l; store.set('lang', l); document.documentElement.lang = l; };
 const fill = (s, v) => v ? s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '') : s;
-export const L = (ru, kk, v) => fill(lang === 'kk' ? kk : ru, v);
+// Разработчик меняет надписи в кабинете. Ключ — исходный русский текст.
+let over = {};
+export const setTexts = o => { over = { ru: o?.ru || {}, kk: o?.kk || {} }; };
+export const L = (ru, kk, v) => fill(over[lang]?.[ru] || (lang === 'kk' ? kk : ru), v);
 export const T = o => !o ? '' : typeof o === 'string' ? o : (o[lang] || o.ru || '');
 
 const E = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

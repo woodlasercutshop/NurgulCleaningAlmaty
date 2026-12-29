@@ -13,7 +13,10 @@ export const api = remote;
 // Фото лежат в закрытом хранилище Supabase.
 const photos = new Map();
 const b64 = async b => { const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
-export async function photoPut(id, blob, order) { photos.set(id, blob); return remote('w_upload', { order, id, data: await b64(blob) }); }
+// Картинки сайта. Адрес img:номер открывает функция nurgul.
+export const src = v => !v ? '' : v.startsWith('img:') ? `${C.url}/functions/v1/nurgul?img=${v.slice(4)}` : v;
+export async function imagePut(blob) { return (await remote('a_image', { data: await b64(blob) })).src; }
+export async function photoPut(id, blob, order, act = 'w_upload') { photos.set(id, blob); return remote(act, { order, id, data: await b64(blob) }); }
 export async function photoGet(id, order) {
   if (photos.has(id)) return photos.get(id);
   const r = await remote('c_photo', { order, id }).catch(() => null); if (!r) return null;
