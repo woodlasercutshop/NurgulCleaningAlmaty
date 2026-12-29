@@ -2,25 +2,35 @@
 
 Ветка содержит только программу установки. Сайт на GitHub Pages публикует ветка `main`.
 
-Нужны Ubuntu и Tailscale. Программа не ставит пакеты.
+Нужны Ubuntu и Tailscale. Supabase не нужен.
 
 ## Установка
 
 ```
-sudo curl -fsSL https://raw.githubusercontent.com/woodlasercutshop/NurgulCleaningAlmaty/home-server/nurgul.py -o /usr/local/bin/nurgul && sudo python3 /usr/local/bin/nurgul install
+sudo curl -fsSL https://raw.githubusercontent.com/woodlasercutshop/NurgulCleaningAlmaty/home-server/nurgul.py -o /usr/local/bin/nurgul && sudo python3 /usr/local/bin/nurgul install НОМЕР_РАЗРАБОТЧИКА НОМЕР_АДМИНИСТРАТОРА
 ```
+
+Программа ставит из Ubuntu два пакета: `postgresql` и `nodejs`.
 
 ## Команды
 
 - `sudo nurgul status`: адрес и состояние.
+- `sudo nurgul code НОМЕР`: код первого входа разработчика или администратора.
 - `sudo nurgul update`: новая версия сейчас.
-- `sudo nurgul remove`: удаление приложения.
+- `sudo nurgul backup`: копия данных сейчас.
+- `sudo nurgul backups`: список копий.
+- `sudo nurgul restore КОПИЯ`: данные из копии.
+- `sudo nurgul remove`: удаление приложения. Данные и копии остаются.
 
-## Что где работает
+## Как это работает
 
-- **Домашний сервер** хранит и раздаёт страницы приложения.
-- **Supabase** хранит заказы, входы и фото.
-- **GitHub** даёт новую версию страниц. Сервер проверяет её каждые 30 минут.
+- **Страницы** раздаёт Tailscale, порт 8443 или 10000. Порт 443 программа не занимает.
+- **Сервер** `home.mjs` запускает `server/core.mjs` из ветки `main`. У сервера нет выхода в интернет.
+- **База** PostgreSQL принимает этот сервер только через файл-сокет ноутбука. Пароля нет.
+- **Фото** лежат в `/var/lib/nurgul/photos`.
+- **Копии** базы и фото лежат в `/var/backups/nurgul`. Новая копия каждый день в 03:20, хранятся 30 копий.
+- **Новая версия** ставится каждые 30 минут. Если новая версия не работает, старая возвращается.
 
-Адрес открыт только в вашей сети Tailscale. Порт 443 программа не занимает.
-Новая версия без файла `js/protect.js` не ставится. Старая версия остаётся.
+Адрес открыт только в вашей сети Tailscale.
+
+`home.mjs` собран из `src/home.mjs` и библиотеки postgres 3.4.7 (лицензия Unlicense).
