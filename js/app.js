@@ -2,6 +2,7 @@
 import { L, T, html, raw, $, $$, lang, setLang, setTexts, framed, store } from './util.js';
 import { api, session, setSession, boss } from './api.js';
 import { icon, toast, close, paint, errText, imgActs, imgChanges } from './ui.js';
+import { playActs } from './video.js';
 import { logo, theme as colors, holiday, bubbles, HOLIDAYS } from './art.js';
 import * as site from './site.js';
 import * as wrk from './worker.js';
@@ -10,7 +11,7 @@ import { draft } from './edit.js';
 import { applyTheme } from './theme.js';
 
 const S = site.S, main = $('#main');
-const acts = { ...site.acts, ...wrk.acts, ...adm.acts, ...imgActs }, forms = { ...site.forms, ...adm.forms }, changes = { ...site.changes, ...wrk.changes, ...adm.changes, ...imgChanges }, inputs = { ...site.inputs, ...adm.inputs };
+const acts = { ...site.acts, ...wrk.acts, ...adm.acts, ...imgActs, ...playActs }, forms = { ...site.forms, ...adm.forms }, changes = { ...site.changes, ...wrk.changes, ...adm.changes, ...imgChanges }, inputs = { ...site.inputs, ...adm.inputs };
 S.acts = acts; S.theme = () => holiday(S.cat.settings.holiday);
 const PUB = { home: site.home, services: site.services, service: site.service, book: site.book, login: site.login, orders: site.orders, order: site.order, profile: site.profile, inbox: site.inbox, chat: () => site.chat(), shop: site.shop, doc: site.docs };
 const WRK = { w_today: wrk.w_today, w_plan: wrk.w_plan, w_me: wrk.w_me, job: wrk.job };
