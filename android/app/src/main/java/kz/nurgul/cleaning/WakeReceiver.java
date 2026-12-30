@@ -17,8 +17,13 @@ public class WakeReceiver extends BroadcastReceiver {
     s.edit().putString("vapid", vapid).remove("wake").putLong("askAt", now).commit();
     try {
       c.sendBroadcast(new Intent("com.google.iid.TOKEN_REQUEST").setPackage("com.google.android.gms").putExtra("scope", "GCM").putExtra("sender", vapid).putExtra("subscription", vapid).putExtra("X-subscription", vapid)
-        .putExtra("subtype", "wp:nurgul").putExtra("X-subtype", "wp:nurgul").putExtra("kid", "0:nurgul").putExtra("app", PendingIntent.getBroadcast(c, 0, new Intent().setPackage(c.getPackageName()), PendingIntent.FLAG_IMMUTABLE)));
+        .putExtra("subtype", "wp:nurgul").putExtra("X-subtype", "wp:nurgul").putExtra("kid", "0:nurgul").putExtra("appid", iid(c)).putExtra("X-appid", iid(c)).putExtra("app", PendingIntent.getBroadcast(c, 0, new Intent().setPackage(c.getPackageName()), PendingIntent.FLAG_IMMUTABLE)));
     } catch (Exception ignored) { }
+  }
+  /** Номер этой установки. Без него Google выдаёт адрес, который не работает. */
+  private static String iid(Context c) {
+    SharedPreferences s = App.prefs(c); String v = s.getString("iid", ""); if (!v.isEmpty()) return v;
+    byte[] b = new byte[8]; new java.security.SecureRandom().nextBytes(b); b[0] = (byte) (0x70 | (b[0] & 0x0F)); v = android.util.Base64.encodeToString(b, android.util.Base64.URL_SAFE | android.util.Base64.NO_WRAP | android.util.Base64.NO_PADDING).substring(0, 11); s.edit().putString("iid", v).commit(); return v;
   }
   /** Сервер потерял адрес: просим новый, не чаще раза в час. */
   static void lost(Context c) { SharedPreferences s = App.prefs(c); String v = s.getString("vapid", ""); if (!v.isEmpty() && System.currentTimeMillis() - s.getLong("askAt", 0) > 3600000) ask(c, v, true); }
@@ -38,6 +43,7 @@ public class WakeReceiver extends BroadcastReceiver {
     }
     if (!"com.google.android.c2dm.intent.RECEIVE".equals(i.getAction())) return;
     android.util.Log.i("nurgul", "wake: signal, link " + LinkService.on);
+    if (isOrderedBroadcast()) setResultCode(android.app.Activity.RESULT_OK);
     PendingResult p = goAsync(); PowerManager.WakeLock w = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nurgul:wake"); w.acquire(15000);
     // Сразу забираем новое одним запросом, потом поднимаем связь.
     new Thread(() -> { try { LinkService.read(c, 0); } catch (Exception ignored) { } finally { LinkService.start(c, true); try { w.release(); } catch (Exception ignored) { } p.finish(); } }).start();
