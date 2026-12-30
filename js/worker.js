@@ -37,6 +37,7 @@ export const w_me = async () => { const { user: u, stats: s, claims, ledger: ls,
   <section class="panel"><h2>${L('Премия за этот месяц', 'Осы айдағы сыйақы')}</h2><p class="n">${money(s.bonus)}</p><p>${L('Уборок: {a}. Ваша доля: {b}. Премия: {c}%.', 'Тазалық: {a}. Сіздің үлесіңіз: {b}. Сыйақы: {c}%.', { a: s.month, b: money(s.share), c: s.bonusPct })}</p>${nx ? html`<p class="sub">${L('Оценка {a} даст премию {b}%.', '{a} бағасы {b}% сыйақы береді.', { a: String(nx.from).replace('.', ','), b: nx.pct })}</p>` : ''}</section>
   ${reviews.length ? html`<section class="panel"><h2>${L('Отзывы клиентов', 'Клиент пікірлері')}</h2>${reviews.map(r => html`<div class="rowi"><span>${stars(r.stars)}<small>№${r.id}. ${r.text}</small></span></div>`)}</section>` : ''}
   <section class="panel"><h2>${L('Значки мастерства', 'Шеберлік белгілері')}</h2><div class="bds">${s.badges.map(b => { const [i, t, p] = BD()[b.id], ok = b.n >= b.need; return html`<div class="${ok ? 'ok' : ''}">${icon(i)}<b>${t}</b><small>${ok ? L('Получен', 'Алынды') : `${p}: ${b.n}/${b.need}`}</small></div>`; })}</div></section>
+  ${S.bell()}
   <div class="btns"><a class="b ghost" href="#doc-worker">${icon('list')}${L('Инструкция', 'Нұсқаулық')}</a><button class="b ghost" data-a="out">${icon('out')}${L('Выйти', 'Шығу')}</button></div></div>`; };
 
 // ---------- Фото: размер, резкость, свет, штамп, отпечаток ----------

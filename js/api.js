@@ -9,7 +9,7 @@ export const session = { token: store.get('token'), user: null };
 export const boss = () => ['admin', 'developer'].includes(session.user?.role);
 export const setSession = r => { session.token = r?.token || null; session.user = r?.user || null; r?.token ? store.set('token', r.token) : store.del('token'); };
 
-async function remote(a, p) { let r; try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(C.key ? { apikey: C.key } : {}) }, body: JSON.stringify({ a, t: session.token, p: p || {} }) }); } catch { throw fail('net'); } const j = await r.json().catch(() => ({ error: 'net' })); if (j.error) throw fail(j.error); return j; }
+async function remote(a, p) { let r; try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(C.key ? { apikey: C.key } : {}) }, body: JSON.stringify({ a, t: session.token, p: p || {} }), signal: AbortSignal.timeout?.(a === 'wait' ? 65000 : 90000) }); } catch { throw fail('net'); } const j = await r.json().catch(() => ({ error: 'net' })); if (j.error) throw fail(j.error); return j; }
 export const api = remote;
 
 // Фото лежат в закрытом хранилище Supabase.

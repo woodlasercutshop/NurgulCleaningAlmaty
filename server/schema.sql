@@ -11,10 +11,13 @@ create index if not exists notifs_user on nurgul.notifs(user_id, at desc);
 create table if not exists nurgul.chats(user_id text primary key, data jsonb not null);
 create table if not exists nurgul.sessions(id text primary key, user_id text not null, till timestamptz not null);
 create table if not exists nurgul.kv(key text primary key, data jsonb not null);
+-- Устройства для уведомлений. app: приложение Android, web: браузер. Ключ устройства хранится как отпечаток.
+create table if not exists nurgul.push(id text primary key, sid text not null, user_id text not null, kind text not null, lang text not null default 'ru', data jsonb not null default '{}', at timestamptz not null default now());
+create index if not exists push_user on nurgul.push(user_id);
 create table if not exists nurgul.photos(id text primary key, order_id bigint not null, hash text not null, at timestamptz not null default now());
 
 do $$ declare t text; begin
-  foreach t in array array['users', 'orders', 'notifs', 'chats', 'sessions', 'kv', 'photos'] loop execute format('alter table nurgul.%I enable row level security', t); end loop;
+  foreach t in array array['users', 'orders', 'notifs', 'chats', 'sessions', 'kv', 'photos', 'push'] loop execute format('alter table nurgul.%I enable row level security', t); end loop;
   revoke all on schema nurgul from public; revoke all on all tables in schema nurgul from public;
   if exists (select 1 from pg_roles where rolname = 'anon') then revoke all on schema nurgul from anon, authenticated; revoke all on all tables in schema nurgul from anon, authenticated; end if;
   -- Закрытое хранилище для фото «до» и «после».
