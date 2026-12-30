@@ -25,8 +25,12 @@ public class WakeReceiver extends BroadcastReceiver {
     SharedPreferences s = App.prefs(c); String v = s.getString("iid", ""); if (!v.isEmpty()) return v;
     byte[] b = new byte[8]; new java.security.SecureRandom().nextBytes(b); b[0] = (byte) (0x70 | (b[0] & 0x0F)); v = android.util.Base64.encodeToString(b, android.util.Base64.URL_SAFE | android.util.Base64.NO_WRAP | android.util.Base64.NO_PADDING).substring(0, 11); s.edit().putString("iid", v).commit(); return v;
   }
-  /** Сервер потерял адрес: просим новый, не чаще раза в час. */
-  static void lost(Context c) { SharedPreferences s = App.prefs(c); String v = s.getString("vapid", ""); if (!v.isEmpty() && System.currentTimeMillis() - s.getLong("askAt", 0) > 3600000) ask(c, v, true); }
+  /** У сервера нет рабочего адреса: просим другой. Сначала раз в минуту, после шести попыток раз в шесть часов. */
+  static void lost(Context c) {
+    SharedPreferences s = App.prefs(c); String v = s.getString("vapid", ""); int n = s.getInt("asks", 0);
+    if (v.isEmpty() || System.currentTimeMillis() - s.getLong("askAt", 0) < (n < 6 ? 60000L : 21600000L)) return;
+    s.edit().putInt("asks", n + 1).remove("iid").commit(); ask(c, v, true);
+  }
   /** Сообщает серверу адрес сигнала. */
   private static void tell(Context c, String url) {
     for (int i = 0; i < 3; i++) {

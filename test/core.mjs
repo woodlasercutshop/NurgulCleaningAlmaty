@@ -2003,9 +2003,16 @@ function make({ tx, files, ai = null, send = null }) {
     return { bell, last: Date.now(), pub: send ? (await keys(q)).pub : null };
   }
   async function pushWake(q, p) {
-    const b = await byBell(q, String(p.bell));
-    await q("update nurgul.push set data = $2::text::jsonb where id = $1", [b.id, J({ endpoint: link(p.url) })]);
+    const b = await byBell(q, String(p.bell)), url = link(p.url);
+    if (b.data.endpoint === url) return {};
+    await q("update nurgul.push set data = $2::text::jsonb where id = $1", [b.id, J({ endpoint: url })]);
+    if (send) nap(1500).then(() => tryWake(b.id, url)).catch((e) => log(e.message));
     return {};
+  }
+  async function tryWake(id, url) {
+    const { status } = await send(await letter({ endpoint: url }, "", await tx(keys), 3600, ABOUT));
+    const d = status === 404 || status === 410 ? {} : status < 300 ? { endpoint: url, ok: true } : null;
+    if (d) await tx((q) => q("update nurgul.push set data = $2::text::jsonb where id = $1 and data->>'endpoint' = $3", [id, J(d), url]));
   }
   async function deliver(l, live) {
     if (!send) return;
