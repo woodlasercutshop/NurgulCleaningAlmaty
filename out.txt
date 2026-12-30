@@ -1,0 +1,165 @@
+=== старая установка
+1/6 Проверяю Tailscale
+2/6 Готовлю программы
+3/6 Готовлю базу
+4/6 Ставлю приложение с GitHub
+    Разработчик: +77001112244
+    Администратор: +77001112233
+Копия готова: 2026-12-30_18-23-53
+5/6 Открываю адрес внутри Tailscale, порт 8443
+    Если появится ссылка, откройте её и включите HTTPS.
+6/6 Проверяю адрес. Первый раз это занимает до двух минут
+
+ГОТОВО
+Адрес:      https://localhost:8443/
+Доступ:     только ваша сеть Tailscale
+Обновление: само, каждые 30 минут
+Данные:     этот ноутбук, без Supabase
+Копия:      каждый день, последняя 30.12.2026 18:23
+Вход:       пароля разработчика ещё нет. Введите: sudo nurgul code НОМЕР
+Внимание:   ноутбук может уснуть с закрытой крышкой. Не закрывайте крышку.
+людей: 2
+=== новая поверх
+1/6 Проверяю Tailscale
+2/6 Готовлю программы
+3/6 Готовлю базу
+4/6 Ставлю приложение с GitHub
+Копия готова: 2026-12-30_18-23-55
+5/6 Открываю адрес внутри Tailscale, порт 8443
+6/6 Проверяю адрес. Первый раз это занимает до двух минут
+
+ГОТОВО
+Адрес:      https://localhost:8443/
+Доступ:     только ваша сеть Tailscale
+Обновление: само, каждые 30 минут
+Уведомления: приходят при закрытом приложении
+Данные:     этот ноутбук, без Supabase
+Копия:      каждый день, последняя 30.12.2026 18:23
+Вход:       пароля разработчика ещё нет. Введите: sudo nurgul code НОМЕР
+Внимание:   ноутбук может уснуть с закрытой крышкой. Не закрывайте крышку.
+людей после: 2
+=== новая версия приложения
+работает: True
+ключ: 87
+вход: None developer
+запись: {'bell': '', 'last': 1798637037007, 'pub': 'BO5KGlAy_-iALbymOkYZwF-2RpOwurbRxK_kkvV9JKpCVAggkh8lidnx2HOR3xqQxrlosG7n0IMPp5DxPm2yxxU'}
+проверка: {}
+запрещено базе и файлам: 
+● nurgul.service - Nurgul Cleaning Almaty: application server
+     Loaded: loaded (/etc/systemd/system/nurgul.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2026-12-30 13:23:55 UTC; 4s ago
+   Main PID: 3169 (node)
+      Tasks: 11 (limit: 17436)
+     Memory: 18.8M (max: 700.0M available: 681.1M peak: 19.9M)
+        CPU: 132ms
+     CGroup: /system.slice/nurgul.service
+             └─3169 /usr/bin/node /usr/local/lib/nurgul/home.mjs
+
+Dec 30 13:23:55 runnervmdxvd2 systemd[1]: Started nurgul.service - Nurgul Cleaning Almaty: application server.
+Dec 30 13:23:55 runnervmdxvd2 node[3169]: Схема базы обновлена.
+Dec 30 13:23:55 runnervmdxvd2 node[3169]: Сервер готов.
+
+● nurgul-push.service - Nurgul Cleaning Almaty: notifications
+     Loaded: loaded (/etc/systemd/system/nurgul-push.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2026-12-30 13:23:55 UTC; 4s ago
+   Main PID: 3056 (node)
+      Tasks: 11 (limit: 17436)
+     Memory: 16.9M (max: 200.0M available: 183.0M peak: 17.1M)
+        CPU: 117ms
+     CGroup: /system.slice/nurgul-push.service
+             └─3056 /usr/bin/node /usr/local/lib/nurgul/push.mjs
+
+Dec 30 13:23:55 runnervmdxvd2 systemd[1]: Started nurgul-push.service - Nurgul Cleaning Almaty: notifications.
+Dec 30 13:23:55 runnervmdxvd2 node[3056]: Отправка уведомлений готова.
+Started nurgul.service - Nurgul Cleaning Almaty: application server.
+Схема базы обновлена.
+Сервер готов.
+Started nurgul-push.service - Nurgul Cleaning Almaty: notifications.
+Stopping nurgul.service - Nurgul Cleaning Almaty: application server...
+nurgul.service: Deactivated successfully.
+Stopped nurgul.service - Nurgul Cleaning Almaty: application server.
+Started nurgul.service - Nurgul Cleaning Almaty: application server.
+Отправка уведомлений готова.
+Сервер готов.
+Stopping nurgul.service - Nurgul Cleaning Almaty: application server...
+nurgul.service: Deactivated successfully.
+Stopped nurgul.service - Nurgul Cleaning Almaty: application server.
+Started nurgul.service - Nurgul Cleaning Almaty: application server.
+Схема базы обновлена.
+Сервер готов.
+ГОТОВО
+Адрес:      https://localhost:8443/
+Доступ:     только ваша сеть Tailscale
+Обновление: само, каждые 30 минут
+Уведомления: приходят при закрытом приложении
+Данные:     этот ноутбук, без Supabase
+Копия:      каждый день, последняя 30.12.2026 18:23
+Внимание:   ноутбук может уснуть с закрытой крышкой. Не закрывайте крышку.
+=== повторная установка
+1/6 Проверяю Tailscale
+2/6 Готовлю программы
+3/6 Готовлю базу
+4/6 Ставлю приложение с GitHub
+Копия готова: 2026-12-30_18-24-01
+5/6 Открываю адрес внутри Tailscale, порт 8443
+6/6 Проверяю адрес. Первый раз это занимает до двух минут
+
+ГОТОВО
+Адрес:      https://localhost:8443/
+Доступ:     только ваша сеть Tailscale
+Обновление: само, каждые 30 минут
+Уведомления: приходят при закрытом приложении
+Данные:     этот ноутбук, без Supabase
+Копия:      каждый день, последняя 30.12.2026 18:24
+Внимание:   ноутбук может уснуть с закрытой крышкой. Не закрывайте крышку.
+=== копия и восстановление
+1/4 Сохраняю нынешние данные
+Копия готова: 2026-12-30_18-24-02
+2/4 Читаю копию 2026-12-30_18-24-01
+3/4 Меняю данные
+4/4 Запускаю сервер
+ГОТОВО. Данные восстановлены.
+=== удаление
+Копия готова: 2026-12-30_18-24-03
+Приложение убрано. Другие сайты сервера не изменены.
+Данные остались: база nurgul, фото в /var/lib/nurgul, копии в /var/backups/nurgul.
+служб нет: True
+Unit nurgul.service could not be found.
+Unit nurgul-push.service could not be found.
+Started nurgul.service - Nurgul Cleaning Almaty: application server.
+Схема базы обновлена.
+Сервер готов.
+Started nurgul-push.service - Nurgul Cleaning Almaty: notifications.
+Stopping nurgul.service - Nurgul Cleaning Almaty: application server...
+nurgul.service: Deactivated successfully.
+Stopped nurgul.service - Nurgul Cleaning Almaty: application server.
+Started nurgul.service - Nurgul Cleaning Almaty: application server.
+Отправка уведомлений готова.
+Сервер готов.
+Stopping nurgul.service - Nurgul Cleaning Almaty: application server...
+nurgul.service: Deactivated successfully.
+Stopped nurgul.service - Nurgul Cleaning Almaty: application server.
+Started nurgul.service - Nurgul Cleaning Almaty: application server.
+Схема базы обновлена.
+Сервер готов.
+Stopping nurgul-push.service - Nurgul Cleaning Almaty: notifications...
+nurgul-push.service: Deactivated successfully.
+Stopped nurgul-push.service - Nurgul Cleaning Almaty: notifications.
+Started nurgul-push.service - Nurgul Cleaning Almaty: notifications.
+Stopping nurgul.service - Nurgul Cleaning Almaty: application server...
+nurgul.service: Deactivated successfully.
+Stopped nurgul.service - Nurgul Cleaning Almaty: application server.
+Started nurgul.service - Nurgul Cleaning Almaty: application server.
+Отправка уведомлений готова.
+Сервер готов.
+Stopping nurgul.service - Nurgul Cleaning Almaty: application server...
+nurgul.service: Deactivated successfully.
+Stopped nurgul.service - Nurgul Cleaning Almaty: application server.
+Started nurgul.service - Nurgul Cleaning Almaty: application server.
+Сервер готов.
+Stopping nurgul.service - Nurgul Cleaning Almaty: application server...
+nurgul.service: Deactivated successfully.
+Stopped nurgul.service - Nurgul Cleaning Almaty: application server.
+Stopping nurgul-push.service - Nurgul Cleaning Almaty: notifications...
+nurgul-push.service: Deactivated successfully.
+Stopped nurgul-push.service - Nurgul Cleaning Almaty: notifications.
