@@ -593,9 +593,12 @@ var Server = class {
   title(o) {
     return this.db.cat.services.find((s) => s.id === o.service)?.title || { ru: "", kk: "" };
   }
-  // Запись открыта, когда есть контакты компании и хотя бы один мастер.
+  // Регистрация и заявки открыты, когда есть телефон компании. Запись на уборку ждёт ещё первого мастера.
+  get signup() {
+    return !!this.S.company.phone;
+  }
   get ready() {
-    return !!this.S.company.phone && this.db.users.some((u) => u.role === "worker" && u.active);
+    return this.signup && this.db.users.some((u) => u.role === "worker" && u.active);
   }
   limit(k, max) {
     const F = this.db.fails, n = Date.now();
@@ -637,8 +640,8 @@ var Server = class {
     this.guard(phone);
     const u = this.db.users.find((x) => x.phone === phone);
     if (u && !u.active) err("blocked");
-    if (!u && !this.ready) err("closed");
-    this.limit("in", 12);
+    if (!u && !this.signup) err("closed");
+    this.limit("in", 40);
     if (boss(u) && !u.pass) {
       if (!u.invite || u.invite.till < Date.now()) err("invite");
       this.db.codes[phone] = { step: "invite", till: Date.now() + 10 * 6e4 };
@@ -654,7 +657,7 @@ var Server = class {
     phone = normPhone(phone);
     if (!phone) err("phone");
     this.guard(phone);
-    this.limit("in", 12);
+    this.limit("in", 40);
     const u = this.db.users.find((x) => x.phone === phone);
     if (!u || boss(u)) err("role");
     if (!u.active) err("blocked");
@@ -768,7 +771,7 @@ var Server = class {
   // ---------- Для всех ----------
   api_catalog() {
     const d = this.db, rv = d.orders.filter((o) => o.review && !o.review.hidden && o.review.text).map((o) => ({ ...pick(o.review, "stars", "text", "at", "reply"), name: o.name, service: o.service, demo: !!o.demo })).sort((a, b) => b.at - a.at).slice(0, 12);
-    return { ...d.cat, reviews: rv, open: this.ready };
+    return { ...d.cat, reviews: rv, open: this.ready, signup: this.signup };
   }
   api_tick(a, me) {
     if (!me) return { user: null, unread: 0, chat: 0 };
@@ -823,8 +826,8 @@ var Server = class {
     return { slots: this.slots(date, o || quote(this.db.cat, draft || {}, me), me, o?.id) };
   }
   api_lead_add({ name, phone, topic, message }) {
-    if (!this.ready) err("closed");
-    this.limit("lead", 5);
+    if (!this.signup) err("closed");
+    this.limit("lead", 10);
     phone = normPhone(phone);
     if (!phone) err("phone");
     if (text(name).length < 2) err("name");
