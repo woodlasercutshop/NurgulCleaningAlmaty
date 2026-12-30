@@ -1,0 +1,116 @@
+w0 -: ответов 0 
+w1 -: ответов 0 error=AUTHENTICATION_FAILED
+nurgul ax: ответов 0 error=AUTHENTICATION_FAILED
+   принято: 0
+nurgul2 -: ответов 1 eYqBqkLAcXQ:<140>
+> nurgul2: 201 
+   принято: 1
+abcdef -: ответов 0 
+> nurgul2: 201 
+   принято: 1
+abcde -: ответов 1 d10TtGK4PS8:<140>
+> nurgul2: 201 
+> abcde: 410 push subscription has unsubscribed or expired.
+   принято: 1
+abc -: ответов 1 fbHwsJqzq1A:<140>
+> nurgul2: 201 
+> abcde: 410 push subscription has unsubscribed or expired.
+> abc: 410 push subscription has unsubscribed or expired.
+   принято: 1
+n1 a: ответов 1 e_k8QdUxyLo:<140>
+> nurgul2: 201 
+> abcde: 410 push subscription has unsubscribed or expired.
+> abc: 410 push subscription has unsubscribed or expired.
+> n1: 410 push subscription has unsubscribed or expired.
+   принято: 1
+n2 -: ответов 1 esOoHQ-UHDg:<140>
+> nurgul2: 201 
+> abcde: 410 push subscription has unsubscribed or expired.
+> abc: 410 push subscription has unsubscribed or expired.
+> n1: 410 push subscription has unsubscribed or expired.
+> n2: 410 push subscription has unsubscribed or expired.
+   принято: 1
+nur x: ответов 1 eEXUcGchRJQ:<140>
+> nurgul2: 201 
+> abcde: 410 push subscription has unsubscribed or expired.
+> abc: 410 push subscription has unsubscribed or expired.
+> n1: 410 push subscription has unsubscribed or expired.
+> n2: 410 push subscription has unsubscribed or expired.
+> nur: 201 
+   принято: 2
+cleaning ax: ответов 1 cejHgyBw8MY:<140>
+> nurgul2: 201 
+> abcde: 410 push subscription has unsubscribed or expired.
+> abc: 410 push subscription has unsubscribed or expired.
+> n1: 410 push subscription has unsubscribed or expired.
+> n2: 410 push subscription has unsubscribed or expired.
+> nur: 201 
+> cleaning: 201 
+   принято: 3
+4711 -: ответов 1 dkIVOMVgpWg:<140>
+> 4711: 201 
+> nurgul2: 201 
+> abcde: 410 push subscription has unsubscribed or expired.
+> abc: 410 push subscription has unsubscribed or expired.
+> n1: 410 push subscription has unsubscribed or expired.
+> n2: 410 push subscription has unsubscribed or expired.
+> nur: 201 
+> cleaning: 201 
+   принято: 4
+nurgul -: ответов 1 d0Yal9BwObY:<140>
+> 4711: 201 
+> nurgul2: 201 
+> abcde: 410 push subscription has unsubscribed or expired.
+> abc: 410 push subscription has unsubscribed or expired.
+> n1: 410 push subscription has unsubscribed or expired.
+> n2: 410 push subscription has unsubscribed or expired.
+> nur: 201 
+> cleaning: 201 
+> nurgul: 410 push subscription has unsubscribed or expired.
+   принято: 4
+конец 4711: 201 
+конец nurgul2: 201 
+конец abcde: 410 push subscription has unsubscribed or expired.
+конец abc: 410 push subscription has unsubscribed or expired.
+конец n1: 410 push subscription has unsubscribed or expired.
+конец n2: 410 push subscription has unsubscribed or expired.
+конец nur: 201 
+конец cleaning: 201 
+конец nurgul: 410 push subscription has unsubscribed or expired.
+   принято: 4
+SERVICE com.google.android.gms/.gcm.GcmService cd3b731 pid=5527 user=0
+  Client:
+    DeviceID: 4245078383868043266
+    connected=mtalk.google.com/192.178.220.188,port=5228
+    streamId=23/12,connects=1,failedLogins=0,lastConnectionDurationS=0
+    connectTime=01:42/00:00
+    Heartbeat: alarm(09:15 initial: 560s)
+    Adaptive Heartbeat type 1: true
+    connectionsLimit: 15
+
+    All stored connections: 
+    Network type: 1
+    HB algorithm: <26>{fast_upward_trigger: 3, slow_upward_trigger: 30, <31>: 3, fall_fast_trigger: 3, drop_ratio: 0.75, interval_range: [110000, 1730000], interval_step: 60000, initial_interval: 530000, good_heartbeat_count: 0, bad_heartbeat_count: 0, heartbeat_interval: 530000, phase: 4}
+
+
+    Last connected: Network type: 1
+    HB algorithm: <26>{fast_upward_trigger: 3, slow_upward_trigger: 30, <31>: 3, fall_fast_trigger: 3, drop_ratio: 0.75, interval_range: [110000, 1730000], interval_step: 60000, initial_interval: 530000, good_heartbeat_count: 0, bad_heartbeat_count: 0, heartbeat_interval: 530000, phase: 4}
+    Seen good heartbeat in last connection? false
+
+    ReconnectManager OFF Connected
+    Last network state notification: 1/CONNECTED, time: 01:43s ago
+    active network type: 1
+    Connected: 01:43/00:00
+    Network status: ON Previous Network status:ON
+
+    12-30 14:09:48.683 net=1: Connected
+    12-30 14:09:54.019 net=1: Received kz.nurgul.cleaning 0:1798639794166096%36811835f9fd7ecd
+    12-30 14:09:54.047 net=1: No response to broadcast from kz.nurgul.cleaning (id=0:1798639794166096%36811835f9fd7ecd time=6ms priority=HIGH)
+    12-30 14:10:04.450 net=1: Received kz.nurgul.cleaning 0:1798639804541761%36811835f9fd7ecd
+    12-30 14:10:04.520 net=1: No response to broadcast from kz.nurgul.cleaning (id=0:1798639804541761%36811835f9fd7ecd time=5ms priority=HIGH)
+    12-30 14:10:14.888 net=1: Received kz.nurgul.cleaning 0:1798639815018635%36811835f9fd7ecd
+    12-30 14:10:14.906 net=1: No response to broadcast from kz.nurgul.cleaning (id=0:1798639815018635%36811835f9fd7ecd time=8ms priority=HIGH)
+    12-30 14:10:25.258 net=1: Received kz.nurgul.cleaning 0:1798639825389997%36811835f9fd7ecd
+    12-30 14:10:25.269 net=1: No response to broadcast from kz.nurgul.cleaning (id=0:1798639825389997%36811835f9fd7ecd time=5ms priority=HIGH)
+    12-30 14:10:35.618 net=1: Received kz.nurgul.cleaning 0:1798639835757510%36811835f9fd7ecd
+    12-30 14:10:35.626 net=1: No response to broadcast from kz.nurgul.cleaning (id=0:1798639835757510%36811835f9fd7e
