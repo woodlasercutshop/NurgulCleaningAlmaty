@@ -6,7 +6,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq; sudo apt-get install -y -qq nodejs >/dev/null; /usr/bin/node --version; sudo systemctl start postgresql; pg_lsclusters
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq nodejs >/dev/null; sudo cp "$(readlink -f "$(which -a node | grep -v ^/usr/bin | head -1)")" /usr/bin/node; /usr/bin/node --version; sudo systemctl start postgresql; pg_lsclusters
       - run: sudo install -m755 tailscale.py /usr/bin/tailscale; sudo env PYTHONPATH=$PWD python3 test.py 2>&1 | tee out.txt
       - if: always()
         run: |
