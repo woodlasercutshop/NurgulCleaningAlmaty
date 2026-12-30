@@ -1,0 +1,49 @@
+ok   страница открылась в приложении: 0.8 с
+ok   страница после входа: 0.1 с
+ok   приложение связано с сервером: 0.0 с
+состояние: {"ver":1,"notif":true,"battery":false,"vendor":false,"link":true,"on":true}
+ok   кнопка работы в фоне: 0.0 с
+ok   Клиент запросил код входа.: 0.5 с
+ok   Новый клиент зарегистрировался.: 2.6 с
+ok   нет имени и номера
+ok   Пришёл новый заказ. Заказ №: 4.3 с
+ok   у заказа свой голос
+     NotificationChannel{mId='say1_ru_order', mName=Пришёл новый заказ, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://kz.nurgul.cleaning/raw/ru_order, mLights=true, mLightColor=0, mVibration=[0, 150, 100, 150], mUserLockedFields=0, mUserVisibleTask
+ok   важность: поверх экрана
+ok   Новый заказ и покупка в магазине.: 0.4 с
+ok   Сообщение от работника.: 3.8 с
+ok   Сообщение от клиента.: 0.4 с
+сон: Now forced in to deep idle mode
+заявка: 1
+ok   Пришла новая заявка.: 0.4 с
+ok   после остановки системой: 3.9 с
+ok   Заказ №1003: 0.1 с
+     служба Google ответила: 201 
+ok   страница снова открыта: 0.0 с
+ok   нажатие открывает «Коды входа»: 0.0 с
+ok   шторка пуста после открытия: 0.0 с
+ok   открытое приложение: сообщение на экране: 0.2 с
+звук: 12-30 14:31:01:960 player piid:207 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null
+12-30 14:31:11:857 player piid:223 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null
+ok   голос выключен: обычный звук: 0.3 с
+ok   страница: 0.0 с
+     служба Google ответила: 201 
+ok   Клиенттен хабарлама келді.: 0.3 с
+ok   казахский голос
+ok   Google подтвердил адрес сигнала: 0.0 с
+писем до подтверждения: 2
+сигнал Google: адресов на сервере 1
+связь остановлена: true
+     служба Google ответила: 201 
+ok   сигнал Google будит приложение: 7.6 с
+12-30 14:31:19.936  6113  6693 I nurgul  : wake: address saved
+12-30 14:31:21.596  6113  6113 I nurgul  : wake: signal, link true
+12-30 14:31:37.659  6113  6113 I nurgul  : wake: signal, link false
+отправлено сигналов: 3
+ok   связь после включения телефона: 0.0 с
+ok   страница перед выходом: 0.0 с
+ok   после выхода связи нет: 1.4 с
+ok   служба остановлена: 0.2 с
+готовая сборка: Install command complete in 541 ms
+ok   готовая сборка работает
+ВСЕ ПРОВЕРКИ ПРОШЛИ
