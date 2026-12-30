@@ -1,0 +1,5 @@
+<resources>
+  <string name="app_name">Nurgul Cleaning Almaty</string>
+  <color name="ac">#0C7F86</color>
+  <style name="App" parent="android:Theme.Material.Light.NoActionBar"><item name="android:colorPrimary">@color/ac</item><item name="android:colorAccent">@color/ac</item><item name="android:statusBarColor">@color/ac</item><item name="android:windowLightStatusBar">false</item><item name="android:windowBackground">@color/ac</item><item name="android:navigationBarColor">#0E2F33</item></style>
+</resources>
