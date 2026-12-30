@@ -12,6 +12,8 @@ sudo curl -fsSL https://raw.githubusercontent.com/woodlasercutshop/NurgulCleanin
 
 Программа ставит из Ubuntu два пакета: `postgresql` и `nodejs`.
 
+Повторная установка с той же командой обновляет программу сервера. Данные остаются. Номера в конце команды тогда не нужны.
+
 ## Команды
 
 - `sudo nurgul status`: адрес и состояние.
@@ -26,6 +28,7 @@ sudo curl -fsSL https://raw.githubusercontent.com/woodlasercutshop/NurgulCleanin
 
 - **Страницы** раздаёт Tailscale, порт 8443 или 10000. Порт 443 программа не занимает.
 - **Сервер** `home.mjs` запускает `server/core.mjs` из ветки `main`. У сервера нет выхода в интернет.
+- **Уведомления** отправляет `push.mjs`. Он открывает только адреса служб Google, Apple, Mozilla и Microsoft. К базе и фото у него нет доступа.
 - **База** PostgreSQL принимает этот сервер только через файл-сокет ноутбука. Пароля нет.
 - **Фото** лежат в `/var/lib/nurgul/photos`.
 - **Копии** базы и фото лежат в `/var/backups/nurgul`. Новая копия каждый день в 03:20, хранятся 30 копий.

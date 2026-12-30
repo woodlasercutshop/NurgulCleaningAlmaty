@@ -1,15 +1,15 @@
-// ../home/src/home.mjs
+// src/home.mjs
 import http from "node:http";
 import fs2 from "node:fs";
 import path from "node:path";
 import crypto2 from "node:crypto";
 import { pathToFileURL } from "node:url";
 
-// node_modules/postgres/src/index.js
+// ../../tools/node_modules/postgres/src/index.js
 import os from "os";
 import fs from "fs";
 
-// node_modules/postgres/src/query.js
+// ../../tools/node_modules/postgres/src/query.js
 var originCache = /* @__PURE__ */ new Map();
 var originStackCache = /* @__PURE__ */ new Map();
 var originError = /* @__PURE__ */ Symbol("OriginError");
@@ -146,7 +146,7 @@ function cachedError(xs) {
   return originCache.get(xs);
 }
 
-// node_modules/postgres/src/errors.js
+// ../../tools/node_modules/postgres/src/errors.js
 var PostgresError = class extends Error {
   constructor(x) {
     super(x.message);
@@ -196,7 +196,7 @@ function notSupported(x) {
   return error;
 }
 
-// node_modules/postgres/src/types.js
+// ../../tools/node_modules/postgres/src/types.js
 var types = {
   string: {
     to: 25,
@@ -482,14 +482,14 @@ fromKebab.column = { to: fromKebab };
 var kebab = { ...toKebab };
 kebab.column.to = fromKebab;
 
-// node_modules/postgres/src/connection.js
+// ../../tools/node_modules/postgres/src/connection.js
 import net from "net";
 import tls from "tls";
 import crypto from "crypto";
 import Stream from "stream";
 import { performance } from "perf_hooks";
 
-// node_modules/postgres/src/result.js
+// ../../tools/node_modules/postgres/src/result.js
 var Result = class extends Array {
   constructor() {
     super();
@@ -506,7 +506,7 @@ var Result = class extends Array {
   }
 };
 
-// node_modules/postgres/src/queue.js
+// ../../tools/node_modules/postgres/src/queue.js
 var queue_default = Queue;
 function Queue(initial = []) {
   let xs = initial.slice();
@@ -533,7 +533,7 @@ function Queue(initial = []) {
   };
 }
 
-// node_modules/postgres/src/bytes.js
+// ../../tools/node_modules/postgres/src/bytes.js
 var size = 256;
 var buffer = Buffer.allocUnsafe(size);
 var messages = "BCcDdEFfHPpQSX".split("").reduce((acc, x) => {
@@ -606,7 +606,7 @@ function reset() {
   return b;
 }
 
-// node_modules/postgres/src/connection.js
+// ../../tools/node_modules/postgres/src/connection.js
 var connection_default = Connection;
 var uid = 1;
 var Sync = bytes_default().S().end();
@@ -1424,7 +1424,7 @@ function timer(fn, seconds) {
   }
 }
 
-// node_modules/postgres/src/subscribe.js
+// ../../tools/node_modules/postgres/src/subscribe.js
 var noop2 = () => {
 };
 function Subscribe(postgres2, options) {
@@ -1636,7 +1636,7 @@ function parseEvent(x) {
   return (command || "*") + (path2 ? ":" + (path2.indexOf(".") === -1 ? "public." + path2 : path2) : "") + (key ? "=" + key : "");
 }
 
-// node_modules/postgres/src/large.js
+// ../../tools/node_modules/postgres/src/large.js
 import Stream2 from "stream";
 function largeObject(sql2, oid, mode = 131072 | 262144) {
   return new Promise(async (resolve, reject) => {
@@ -1702,7 +1702,7 @@ function largeObject(sql2, oid, mode = 131072 | 262144) {
   });
 }
 
-// node_modules/postgres/src/index.js
+// ../../tools/node_modules/postgres/src/index.js
 Object.assign(Postgres, {
   PostgresError,
   toPascal,
@@ -2104,11 +2104,12 @@ function osUsername() {
   }
 }
 
-// ../home/src/home.mjs
+// src/home.mjs
 var E = process.env;
 var FILES = E.NK_FILES;
 var SOCK = E.NK_SOCK;
 var SRV = E.NK_SRV;
+var PUSH = E.NK_PUSH_SOCK;
 var MAX = 9 << 20;
 var DB = { host: E.NK_PGHOST || "/var/run/postgresql", port: +E.NK_PGPORT || 5432, database: "nurgul", username: "nurgul" };
 var log = (...a) => console.log(...a);
@@ -2125,14 +2126,14 @@ async function migrate() {
       if (m?.value === hash) return;
       await t.unsafe(text);
       await t`insert into home.meta(key, value) values ('schema', ${hash}) on conflict (key) do update set value = excluded.value, at = now()`;
-      log("\u0421\u0445\u0435\u043C\u0430 \u0431\u0430\u0437\u044B \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430.");
+      log("Схема базы обновлена.");
     });
   } finally {
     await sql2.end({ timeout: 5 });
   }
 }
 var name = (n) => {
-  if (!/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[a-z0-9]{2,5})?$/.test(n)) throw new Error("\u0438\u043C\u044F \u0444\u0430\u0439\u043B\u0430");
+  if (!/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[a-z0-9]{2,5})?$/.test(n)) throw new Error("имя файла");
   return path.join(FILES, n);
 };
 var files = {
@@ -2153,6 +2154,26 @@ var files = {
 var sql = src_default({ ...DB, max: 4, idle_timeout: 60, prepare: false, onnotice: () => {
 } });
 var handle;
+var send = (job) => new Promise((ok, no) => {
+  const q = http.request({ socketPath: PUSH, method: "POST", timeout: 15e3 }, (s) => {
+    let t = "";
+    s.setEncoding("utf8");
+    s.on("data", (x) => {
+      t += x;
+    });
+    s.on("end", () => {
+      try {
+        const r = JSON.parse(t);
+        r.status ? ok(r) : no(new Error("служба не ответила"));
+      } catch (e) {
+        no(e);
+      }
+    });
+  });
+  q.on("timeout", () => q.destroy(new Error("долго")));
+  q.on("error", no);
+  q.end(JSON.stringify(job));
+});
 async function serve(q, s) {
   const out = (c, b2, h = {}) => {
     s.writeHead(c, { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...h });
@@ -2168,7 +2189,7 @@ async function serve(q, s) {
       await sql`select count(*) from nurgul.kv`;
       return out(200, '{"ok":true}');
     } catch (e) {
-      log("\u0411\u0430\u0437\u0430:", e.message);
+      log("База:", e.message);
       return out(503, '{"ok":false}');
     }
   }
@@ -2198,17 +2219,17 @@ for (let i = 0; ; i++) {
     break;
   } catch (e) {
     if (i > 20 || !/ECONN|ENOENT|starting up|CONNECT/i.test(e.code + e.message)) {
-      console.error("\u0411\u0430\u0437\u0430:", e.message);
+      console.error("База:", e.message);
       process.exit(1);
     }
     await sleep(1500);
   }
 }
 ({ make: handle } = await import(pathToFileURL(path.join(fs2.realpathSync(SRV), "core.mjs"))));
-handle = handle({ files, ai: null, tx: (f) => sql.begin((t) => f((q, p = []) => t.unsafe(q, p))) });
+handle = handle({ files, ai: null, send: PUSH ? send : null, tx: (f) => sql.begin((t) => f((q, p = []) => t.unsafe(q, p))) });
 fs2.rmSync(SOCK, { force: true });
 var srv = http.createServer((q, s) => serve(q, s).catch((e) => {
-  console.error("\u0417\u0430\u043F\u0440\u043E\u0441:", e.message);
+  console.error("Запрос:", e.message);
   if (!s.headersSent) s.writeHead(500, { "Content-Type": "application/json" });
   s.end('{"error":"server"}');
 }));
@@ -2216,7 +2237,7 @@ srv.requestTimeout = 6e4;
 srv.headersTimeout = 15e3;
 srv.listen(SOCK, () => {
   fs2.chmodSync(SOCK, 384);
-  log("\u0421\u0435\u0440\u0432\u0435\u0440 \u0433\u043E\u0442\u043E\u0432.");
+  log("Сервер готов.");
 });
 var stop = () => {
   srv.close();
@@ -2226,4 +2247,4 @@ var stop = () => {
 };
 process.on("SIGTERM", stop);
 process.on("SIGINT", stop);
-process.on("unhandledRejection", (e) => console.error("\u041E\u0448\u0438\u0431\u043A\u0430:", e?.message || e));
+process.on("unhandledRejection", (e) => console.error("Ошибка:", e?.message || e));

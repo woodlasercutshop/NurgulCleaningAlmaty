@@ -22,10 +22,12 @@ BIN = '/usr/local/bin/nurgul'
 STATE = '/var/lib/home-apps'            # создаёт systemd, StateDirectory
 WWW = STATE + '/www'
 UNIT = '/etc/systemd/system/nurgul-update'
-RAW = f'https://raw.githubusercontent.com/woodlasercutshop/{APP}/home-server/home.mjs'
-HOME_SHA = '150aa5a364d1425f8d3fc671d0726838918c09f07e8243b9c87f7805afb9d3bc'
+RAW = f'https://raw.githubusercontent.com/woodlasercutshop/{APP}/home-server/'
+HOME_SHA = 'c629c1603e4ac05c4d47a5e20419bf8db0ff7860099109edfb964d1166449758'
+PUSH_SHA = '47e8c40c09ab95813ef261334bea7947c60e60601ea62c662504347cca7501fb'
 LIB, DATA, COPIES = '/usr/local/lib/nurgul', '/var/lib/nurgul', '/var/backups/nurgul'
 SOCK, API = '/run/nurgul/http.sock', '/api/nurgul'
+PUSH_SOCK = '/run/nurgul-push/push.sock'
 KEEP = 30                               # сколько копий хранить
 PORTS = (8443, 10000)                   # 443 не трогаем: там может быть другой сайт
 OK_PATH = re.compile(r'^(?!server/)(?:[\w-]+/)*[\w-][\w.-]*\.(?:html|js|css|json|webmanifest|woff2|png|jpe?g|webp|avif|svg|ico|gif|mp4|txt|pdf)$')
@@ -67,7 +69,7 @@ WantedBy=timers.target
 """
 APP_UNIT = """[Unit]
 Description=Nurgul Cleaning Almaty: application server
-Wants=postgresql.service
+Wants=postgresql.service nurgul-push.service
 After=postgresql.service
 StartLimitIntervalSec=0
 
@@ -75,7 +77,7 @@ StartLimitIntervalSec=0
 User=nurgul
 Group=nurgul
 ExecStart=/usr/bin/node {LIB}/home.mjs
-Environment=NODE_ENV=production NK_SOCK={SOCK} NK_FILES={DATA}/photos NK_SRV={LIB}/srv/current NK_PGPORT=@PORT@
+Environment=NODE_ENV=production NK_SOCK={SOCK} NK_FILES={DATA}/photos NK_SRV={LIB}/srv/current NK_PUSH_SOCK={PUSH_SOCK} NK_PGPORT=@PORT@
 Restart=always
 RestartSec=3
 RuntimeDirectory=nurgul
@@ -101,7 +103,41 @@ MemoryMax=700M
 
 [Install]
 WantedBy=multi-user.target
-""".replace('{LIB}', LIB).replace('{SOCK}', SOCK).replace('{DATA}', DATA)
+""".replace('{LIB}', LIB).replace('{SOCK}', SOCK).replace('{DATA}', DATA).replace('{PUSH_SOCK}', PUSH_SOCK)
+# Отправка уведомлений. Только у этой программы есть выход в интернет. База, фото и копии для неё закрыты.
+PUSH_UNIT = f"""[Unit]
+Description=Nurgul Cleaning Almaty: notifications
+StartLimitIntervalSec=0
+
+[Service]
+User=nurgul
+Group=nurgul
+ExecStart=/usr/bin/node {LIB}/push.mjs
+Environment=NODE_ENV=production NK_PUSH_SOCK={PUSH_SOCK}
+Restart=always
+RestartSec=5
+RuntimeDirectory=nurgul-push
+RuntimeDirectoryMode=0700
+UMask=0077
+InaccessiblePaths=-/run/postgresql -/run/nurgul -{DATA} -{COPIES}
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target
+"""
 COPY_UNIT = f"""[Unit]
 Description=Nurgul Cleaning Almaty: daily copy of data
 After=postgresql.service
@@ -536,18 +572,21 @@ def install(dev='', adm=''):
     print('3/6 Готовлю базу')
     base(db)
     os.makedirs(LIB, exist_ok=True)
-    if not os.path.exists(LIB + '/home.mjs') or hashlib.sha256(open(LIB + '/home.mjs', 'rb').read()).hexdigest() != HOME_SHA:
+    for name, sha in (('home.mjs', HOME_SHA), ('push.mjs', PUSH_SHA)):
+        p = f'{LIB}/{name}'
+        if os.path.exists(p) and hashlib.sha256(open(p, 'rb').read()).hexdigest() == sha:
+            continue
         try:
-            with urllib.request.urlopen(RAW, timeout=60) as r:
+            with urllib.request.urlopen(RAW + name, timeout=60) as r:
                 body = r.read(MAX_FILE)
         except OSError as e:
             stop(f'GitHub не отвечает: {e}. Повторите команду позже.')
-        if hashlib.sha256(body).hexdigest() != HOME_SHA:
+        if hashlib.sha256(body).hexdigest() != sha:
             stop('Файл сервера не совпал с проверенным. Повторите команду через 10 минут.')
-        with open(LIB + '/home.mjs.new', 'wb') as f:
+        with open(p + '.new', 'wb') as f:
             f.write(body)
-        os.replace(LIB + '/home.mjs.new', LIB + '/home.mjs')
-    for name, text in (('nurgul-update.service', SERVICE), ('nurgul-update.timer', TIMER), ('nurgul.service', APP_UNIT.replace('@PORT@', str(db))),
+        os.replace(p + '.new', p)
+    for name, text in (('nurgul-update.service', SERVICE), ('nurgul-update.timer', TIMER), ('nurgul.service', APP_UNIT.replace('@PORT@', str(db))), ('nurgul-push.service', PUSH_UNIT),
                        ('nurgul-copy.service', COPY_UNIT), ('nurgul-copy.timer', COPY_TIMER)):
         with open('/etc/systemd/system/' + name, 'w') as f:
             f.write(text)
@@ -556,7 +595,8 @@ def install(dev='', adm=''):
     print('4/6 Ставлю приложение с GitHub', flush=True)
     if not os.path.exists(LIB + '/srv/current') and os.path.exists(STATE + '/etag'):
         os.unlink(STATE + '/etag')       # первая версия хранила только страницы
-    run('systemctl', 'enable', 'nurgul.service')
+    run('systemctl', 'enable', 'nurgul-push.service', 'nurgul.service')
+    run('systemctl', 'restart', 'nurgul-push.service')
     if os.path.exists(LIB + '/srv/current'):
         run('systemctl', 'restart', 'nurgul.service')
     update()
@@ -618,6 +658,7 @@ def status():
     print('Обновление: ' + ('само, каждые 30 минут' if timer else 'выключено'))
     last = (copies() or ['нет'])[0].replace('_', ' ').replace('-', ':', 9)
     last = re.sub(r'^(\d+):(\d+):(\d+) (\d+):(\d+):\d+$', r'\3.\2.\1 \4:\5', last)
+    print('Уведомления: ' + ('приходят при закрытом приложении' if run('systemctl', 'is-active', 'nurgul-push.service', check=False).strip() == 'active' else 'не отправляются. Введите: sudo nurgul install'))
     print('Данные:     этот ноутбук, без Supabase')
     print('Копия:      каждый день, последняя ' + last)
     n = sql("select count(*) from nurgul.users where role in ('developer', 'admin') and data ? 'pass';")
@@ -635,9 +676,9 @@ def remove():
         if api_open(port):
             run('tailscale', 'serve', f'--https={port}', '--set-path=' + API, 'off')
         run('tailscale', 'serve', f'--https={port}', 'off')
-    for u in ('nurgul-update.timer', 'nurgul-copy.timer', 'nurgul-update.service', 'nurgul.service'):
+    for u in ('nurgul-update.timer', 'nurgul-copy.timer', 'nurgul-update.service', 'nurgul.service', 'nurgul-push.service'):
         run('systemctl', 'disable', '--now', u, check=False)
-    for u in ('nurgul-update.service', 'nurgul-update.timer', 'nurgul-copy.service', 'nurgul-copy.timer', 'nurgul.service'):
+    for u in ('nurgul-update.service', 'nurgul-update.timer', 'nurgul-copy.service', 'nurgul-copy.timer', 'nurgul.service', 'nurgul-push.service'):
         if os.path.exists('/etc/systemd/system/' + u):
             os.unlink('/etc/systemd/system/' + u)
     run('systemctl', 'daemon-reload')
