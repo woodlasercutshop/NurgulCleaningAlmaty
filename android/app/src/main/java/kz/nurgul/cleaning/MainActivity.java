@@ -121,7 +121,7 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public void clear() { App.prefs(c).edit().remove("bell").remove("have").remove("last").commit(); LinkService.stop(c); NotificationManagerCompat.from(c).cancelAll(); }
     @JavascriptInterface public void voice(boolean on) { App.prefs(c).edit().putBoolean("voice", on).commit(); }
-    @JavascriptInterface public void wake(String vapid) { WakeReceiver.ask(c, vapid); }
+    @JavascriptInterface public void wake(String vapid) { WakeReceiver.ask(c, vapid, false); }
     @JavascriptInterface public String launch() { String s = open; open = ""; return s; }
     @JavascriptInterface public String status() {
       try { return new JSONObject().put("ver", getPackageManager().getPackageInfo(getPackageName(), 0).versionCode).put("notif", getSystemService(NotificationManager.class).areNotificationsEnabled()).put("battery", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())).put("vendor", auto() != null).put("link", !App.bell(c).isEmpty()).put("on", LinkService.on).toString(); } catch (Exception e) { return "{}"; }

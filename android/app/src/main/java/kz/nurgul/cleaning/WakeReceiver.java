@@ -10,12 +10,18 @@ import org.json.JSONObject;
  * В сигнале нет текста. Уведомление приложение забирает с сервера компании.
  */
 public class WakeReceiver extends BroadcastReceiver {
-  static void ask(Context c, String vapid) {
+  /** Просит у Google адрес сигнала. Готовый адрес берём из памяти телефона. */
+  static void ask(Context c, String vapid, boolean again) {
+    SharedPreferences s = App.prefs(c); String url = s.getString("wake", ""); long now = System.currentTimeMillis();
+    if (!again && vapid.equals(s.getString("vapid", "")) && !url.isEmpty() && now - s.getLong("wakeAt", 0) < 604800000L) { Context a = c.getApplicationContext(); new Thread(() -> tell(a, url)).start(); return; }
+    s.edit().putString("vapid", vapid).remove("wake").putLong("askAt", now).commit();
     try {
       c.sendBroadcast(new Intent("com.google.iid.TOKEN_REQUEST").setPackage("com.google.android.gms").putExtra("scope", "GCM").putExtra("sender", vapid).putExtra("subscription", vapid).putExtra("X-subscription", vapid)
         .putExtra("subtype", "wp:nurgul").putExtra("X-subtype", "wp:nurgul").putExtra("kid", "0:nurgul").putExtra("app", PendingIntent.getBroadcast(c, 0, new Intent().setPackage(c.getPackageName()), PendingIntent.FLAG_IMMUTABLE)));
     } catch (Exception ignored) { }
   }
+  /** Сервер потерял адрес: просим новый, не чаще раза в час. */
+  static void lost(Context c) { SharedPreferences s = App.prefs(c); String v = s.getString("vapid", ""); if (!v.isEmpty() && System.currentTimeMillis() - s.getLong("askAt", 0) > 3600000) ask(c, v, true); }
   /** Сообщает серверу адрес сигнала. */
   private static void tell(Context c, String url) {
     for (int i = 0; i < 3; i++) {
@@ -27,7 +33,7 @@ public class WakeReceiver extends BroadcastReceiver {
     Context c = x.getApplicationContext(); if (App.bell(c).isEmpty()) return;
     if ("com.google.android.c2dm.intent.REGISTRATION".equals(i.getAction())) {
       String r = i.getStringExtra("registration_id"); if (r == null) { android.util.Log.i("nurgul", "wake: no token " + i.getStringExtra("error")); return; }
-      String[] a = r.split(":", 3); String url = "https://fcm.googleapis.com/fcm/send/" + (a.length == 3 && a[0].equals("0") ? a[2] : r); PendingResult p = goAsync();
+      String[] a = r.split(":", 3); String url = "https://fcm.googleapis.com/fcm/send/" + (a.length == 3 && a[0].equals("0") ? a[2] : r); App.prefs(c).edit().putString("wake", url).putLong("wakeAt", System.currentTimeMillis()).commit(); PendingResult p = goAsync();
       new Thread(() -> { try { tell(c, url); } finally { p.finish(); } }).start(); return;
     }
     if (!"com.google.android.c2dm.intent.RECEIVE".equals(i.getAction())) return;

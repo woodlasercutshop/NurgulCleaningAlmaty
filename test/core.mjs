@@ -1941,7 +1941,7 @@ function make({ tx, files, ai = null, send = null }) {
     if (t2.notifs.length) deliver(t2.notifs, live).catch((e) => log(e.message));
   }
   const who = async (q, tok) => (await q("select s.id sid, u.id, u.role from nurgul.sessions s join nurgul.users u on u.id = s.user_id where s.id = $1 and s.till > now()", [tok]))[0] || fail("auth");
-  const byBell = async (q, bell) => (await q("select p.id, p.lang, p.user_id, p.at, u.role from nurgul.push p join nurgul.sessions s on s.id = p.sid and s.till > now() join nurgul.users u on u.id = p.user_id where p.id = $1 and p.kind = 'app' and coalesce((u.data->>'active')::boolean, true)", [await sha256("bell" + bell)]))[0] || fail("auth");
+  const byBell = async (q, bell) => (await q("select p.id, p.lang, p.user_id, p.at, p.data, u.role from nurgul.push p join nurgul.sessions s on s.id = p.sid and s.till > now() join nurgul.users u on u.id = p.user_id where p.id = $1 and p.kind = 'app' and coalesce((u.data->>'active')::boolean, true)", [await sha256("bell" + bell)]))[0] || fail("auth");
   const hold = (user, boss2, dev, ms, ok) => new Promise((r) => {
     const w = { user, boss: boss2, dev, go: () => {
       clearTimeout(t2);
@@ -1973,7 +1973,7 @@ function make({ tx, files, ai = null, send = null }) {
         const k = was ?? (marks.get(m) || 0);
         await hold(m, false, b.id, end - Date.now(), () => (marks.get(m) || 0) === k);
       }
-      return { items: l.filter((n) => !n.read).map((n) => card(n, b.lang)), last: Math.max(last, ...l.map((n) => n.at)) };
+      return { items: l.filter((n) => !n.read).map((n) => card(n, b.lang)), last: Math.max(last, ...l.map((n) => n.at)), ...send ? { wake: !!b.data.endpoint } : {} };
     }
     const u = await tx((q) => who(q, tok)), boss2 = isBoss(u.role), now = () => mark(u.id, boss2);
     if (p.v && p.v === now() && ms) await hold(u.id, boss2, "", ms, () => p.v === now());
@@ -2030,6 +2030,7 @@ function make({ tx, files, ai = null, send = null }) {
         try {
           const { status } = await send(await letter(r.data, text2, k, /^code/.test(v) ? 3600 : 86400, ABOUT));
           if (status === 404 || status === 410) {
+            if (r.kind === "app" && pause < 45e3) continue;
             await tx((q) => q(r.kind === "web" ? "delete from nurgul.push where id = $1" : "update nurgul.push set data = '{}' where id = $1", [r.id]));
             return;
           }

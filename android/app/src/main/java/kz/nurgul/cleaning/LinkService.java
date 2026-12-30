@@ -83,6 +83,7 @@ public class LinkService extends Service {
       if (e.equals("auth")) { if (bell.equals(App.bell(c))) { p.edit().remove("bell").commit(); Alerts.closed(c); } return !App.bell(c).isEmpty(); }
       if (!e.isEmpty()) throw new IOException(e);
       if (!bell.equals(App.bell(c))) return !App.bell(c).isEmpty();
+      if (r.has("wake") && !r.optBoolean("wake")) WakeReceiver.lost(c);
       JSONArray in = r.optJSONArray("items"), fresh = new JSONArray(); if (in == null) return true;
       synchronized (gate) {
         JSONArray old = new JSONArray(p.getString("have", "[]")), keep = new JSONArray(); java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>(); for (int i = 0; i < old.length(); i++) ids.add(old.getString(i));
