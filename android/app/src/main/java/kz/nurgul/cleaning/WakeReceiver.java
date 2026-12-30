@@ -33,7 +33,7 @@ public class WakeReceiver extends BroadcastReceiver {
     Context c = x.getApplicationContext(); if (App.bell(c).isEmpty()) return;
     if ("com.google.android.c2dm.intent.REGISTRATION".equals(i.getAction())) {
       String r = i.getStringExtra("registration_id"); if (r == null) { android.util.Log.i("nurgul", "wake: no token " + i.getStringExtra("error")); return; }
-      String[] a = r.split(":", 3); String url = "https://fcm.googleapis.com/fcm/send/" + (a.length == 3 && a[0].equals("0") ? a[2] : r); App.prefs(c).edit().putString("wake", url).putLong("wakeAt", System.currentTimeMillis()).commit(); PendingResult p = goAsync();
+      java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(?:\\|ID\\|[^|]*\\|:?|0:nurgul:)?(.+)$").matcher(r); String url = "https://fcm.googleapis.com/fcm/send/" + (m.find() ? m.group(1) : r); if (App.debug(c)) android.util.Log.i("nurgul", "wake: form " + r.replaceAll("[A-Za-z0-9_-]{10,}", "*") + " " + r.length()); App.prefs(c).edit().putString("wake", url).putLong("wakeAt", System.currentTimeMillis()).commit(); PendingResult p = goAsync();
       new Thread(() -> { try { tell(c, url); } finally { p.finish(); } }).start(); return;
     }
     if (!"com.google.android.c2dm.intent.RECEIVE".equals(i.getAction())) return;
