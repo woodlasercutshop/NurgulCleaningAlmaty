@@ -15,9 +15,11 @@ public class WakeReceiver extends BroadcastReceiver {
     SharedPreferences s = App.prefs(c); String url = s.getString("wake", ""); long now = System.currentTimeMillis();
     if (!again && vapid.equals(s.getString("vapid", "")) && !url.isEmpty() && now - s.getLong("wakeAt", 0) < 604800000L) { Context a = c.getApplicationContext(); new Thread(() -> tell(a, url)).start(); return; }
     s.edit().putString("vapid", vapid).remove("wake").putLong("askAt", now).commit();
+    // Имя подписки такое же, как у браузера, и каждый раз новое.
+    String name = "wp:https://woodlasercutshop.github.io/#" + java.util.UUID.randomUUID().toString().toUpperCase(java.util.Locale.ROOT).substring(0, 34) + "-V2";
     try {
       c.sendBroadcast(new Intent("com.google.iid.TOKEN_REQUEST").setPackage("com.google.android.gms").putExtra("scope", "GCM").putExtra("sender", vapid).putExtra("subscription", vapid).putExtra("X-subscription", vapid).putExtra("X-scope", "GCM")
-        .putExtra("subtype", "wp:nurgul").putExtra("X-subtype", "wp:nurgul").putExtra("kid", "0:nurgul").putExtra("appid", iid(c)).putExtra("X-appid", iid(c)).putExtra("app", PendingIntent.getBroadcast(c, 0, new Intent().setPackage(c.getPackageName()), PendingIntent.FLAG_IMMUTABLE)));
+        .putExtra("subtype", name).putExtra("X-subtype", name).putExtra("kid", "0:nurgul").putExtra("appid", iid(c)).putExtra("X-appid", iid(c)).putExtra("app", PendingIntent.getBroadcast(c, 0, new Intent().setPackage(c.getPackageName()), PendingIntent.FLAG_IMMUTABLE)));
     } catch (Exception ignored) { }
   }
   /** Номер этой установки. Без него Google выдаёт адрес, который не работает. */
