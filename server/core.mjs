@@ -54,6 +54,9 @@ var framed = (() => {
 var levelOf = (levels, ltv) => [...levels].sort((a, b) => b.from - a.from).find((l) => ltv >= l.from) || levels[0];
 var clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 var gear = (cat, service) => (cat.equipment || []).filter((x) => x.on !== false).map((x) => ({ ...x, fixed: (x.services || []).includes(service) }));
+var inStock = (cat) => (cat.products || []).filter((x) => x.on !== false && x.stock > 0);
+var forSale = (cat) => inStock(cat).filter((x) => x.buy !== false);
+var forUse = (cat) => inStock(cat).filter((x) => x.use);
 function quote(cat, d, client) {
   const s = cat.services.find((x) => x.id === d.service) || cat.services[0], S = cat.settings;
   const level = levelOf(S.levels, client?.ltv || 0), lines = [], area = clamp(Math.round(+d.area || S.baseArea), 10, 1e3);
@@ -108,10 +111,15 @@ function quote(cat, d, client) {
   let goods = 0;
   for (const x of cat.products || []) {
     const n = clamp(Math.round(+d.products?.[x.id] || 0), 0, 99);
-    if (n && x.on !== false) {
+    if (n && x.on !== false && x.buy !== false) {
       goods += x.price * n;
       add(x.title, x.price * n, `× ${n}`);
     }
+  }
+  const use = forUse(cat).filter((x) => d.use?.[x.id]).map((x) => ({ id: x.id, t: x.title, v: x.usePrice || 0 }));
+  for (const x of use) {
+    goods += x.v;
+    add(x.t, x.v, x.v ? { ru: "для уборки", kk: "тазалыққа" } : { ru: "для уборки, без доплаты", kk: "тазалыққа, қосымша ақысыз" });
   }
   total += goods;
   const points = d.usePoints ? Math.min(client?.points || 0, Math.floor(total * S.pointsMax / 100)) : 0;
@@ -119,7 +127,7 @@ function quote(cat, d, client) {
     off.push({ t: { ru: "Оплата баллами", kk: "Ұпаймен төлеу" }, v: points });
     total -= points;
   }
-  return { service: s.id, lines, off, sum: sum2, total, goods, equip, points, hours, crew, level: level.id, cashback: Math.round(Math.max(0, total - goods) * level.cashback / 100), ok: sum2 - goods > 0 };
+  return { service: s.id, lines, off, sum: sum2, total, goods, use, equip, points, hours, crew, level: level.id, cashback: Math.round(Math.max(0, total - goods) * level.cashback / 100), ok: sum2 - goods > 0 };
 }
 
 // ../nurgul/supabase/functions/nurgul/seed.js
@@ -421,8 +429,8 @@ function talk(text2, st, x) {
     if (has(t2, "оплат", "оплач", "kaspi", "каспи", "налич", "рассроч", "төле")) return say(has(t2, "рассроч") ? l("Рассрочки в приложении нет. Оплата после уборки: Kaspi-перевод или наличные.", "Қосымшада бөліп төлеу жоқ. Төлем тазалықтан кейін: Kaspi аударым немесе қолма-қол.") : l("Вы платите после уборки: Kaspi-перевод или наличные. Компании получают счёт.", "Сіз тазалықтан кейін төлейсіз: Kaspi аударым немесе қолма-қол. Компаниялар шот алады."));
     if (has(t2, "страхов", "сақтандыр")) return S.insurance ? say(l("У компании есть страхование объекта.", "Компанияда нысанды сақтандыру бар.")) : say(l("Этот вопрос я передал администратору.", "Бұл сұрақты әкімшіге бердім."), { hand: true });
     if (has(t2, "оборудован", "пылесос", "техник", "шаңсорғыш", "жабдық")) return say((cat.equipment || []).filter((v) => v.on !== false).map((v) => T(v.title) + (v.price ? `: ${sum(v.price)}` + { hour: l(" за час", " сағатына"), m2: l(" за м²", " м² үшін") }[v.unit] || "" : "")).join("\n") || l("Мастер привозит оборудование с собой.", "Шебер жабдықты өзімен әкеледі."));
-    const g = (cat.products || []).filter((v) => v.on !== false && v.stock > 0);
-    if (has(t2, "купить", "магазин", "средств", "дүкен", "сатып ал")) return g.length ? say(g.slice(0, 8).map((v) => `${T(v.title)}: ${sum(v.price)}`).join("\n"), { link: go("shop", "Открыть магазин", "Дүкенді ашу") }) : say(l("Мастер привозит средства с собой. Нужны только вода и электричество.", "Шебер құралдарды өзімен әкеледі. Тек су мен электр керек."));
+    const g = forSale(cat), us = forUse(cat);
+    if (has(t2, "купить", "магазин", "средств", "дүкен", "сатып ал")) return g.length || us.length ? say([us.length && l("Средства для вашей уборки. Отметьте их на первом шаге заказа:", "Тазалығыңызға арналған құралдар. Оларды тапсырыстың бірінші қадамында белгілеңіз:"), ...us.slice(0, 8).map((v) => `${T(v.title)}: ${v.usePrice ? "+" + sum(v.usePrice) : l("без доплаты", "қосымша ақысыз")}`), g.length && l("Можно купить домой:", "Үйге сатып алуға болады:"), ...g.slice(0, 8).map((v) => `${T(v.title)}: ${sum(v.price)}`)].filter(Boolean).join("\n"), { link: go("shop", "Открыть магазин", "Дүкенді ашу") }) : say(l("Мастер привозит средства с собой. Нужны только вода и электричество.", "Шебер құралдарды өзімен әкеледі. Тек су мен электр керек."));
     if (has(t2, "адрес", "где вы", "находитесь", "телефон", "номер", "контакт", "whatsapp", "ватсап", "мекенжай", "байланыс")) {
       const a = [c.phone && `+${c.phone}`, T(c.address)].filter(Boolean);
       return a.length ? say(a.join("\n")) : say(l("Контакты скоро появятся на сайте. Напишите вопрос здесь.", "Байланыс деректері жақында сайтта шығады. Сұрақты осында жазыңыз."));
@@ -829,16 +837,18 @@ var Server = class {
     if (!this.ready) err("closed");
     const a = d.address || {};
     if (text(a.street, 160).length < 4) err("address");
+    const can = new Set(forUse(this.db.cat).map((x) => x.id));
+    if (Object.entries(d.use || {}).some(([k, v]) => v && !can.has(k))) err("use");
     const pct = this.promo(d.promo || ""), q = quote(this.db.cat, { ...d, promoPct: pct }, client);
     if (!q.ok) err("empty");
     if (this.db.cat.services.find((s2) => s2.id === q.service).on === false) err("missing");
     const s = this.slots(d.date, q, by).find((x) => x.t === +d.time);
     if (!s?.ok) err("slot");
     const addr = Object.fromEntries(["street", "flat", "entrance", "floor", "intercom"].map((k) => [k, text(a[k], k === "street" ? 160 : 20)]));
-    const o = { id: ++this.db.no, user: client.id, name: client.name, phone: client.phone, address: addr, date: d.date, time: +d.time, draft: { ...pick(d, "service", "area", "baths", "extras", "items", "equip", "repeat", "promo") }, ...q, workers: [], status: "new", log: [{ s: "new", at: Date.now() }], paid: false, pay: ["kaspi", "cash", "card"].includes(d.pay) ? d.pay : "kaspi", comment: text(d.comment, 1e3), checks: [], photos: [], review: null, created: Date.now() };
+    const o = { id: ++this.db.no, user: client.id, name: client.name, phone: client.phone, address: addr, date: d.date, time: +d.time, draft: { ...pick(d, "service", "area", "baths", "extras", "items", "equip", "use", "repeat", "promo") }, ...q, workers: [], status: "new", log: [{ s: "new", at: Date.now() }], paid: false, pay: ["kaspi", "cash", "card"].includes(d.pay) ? d.pay : "kaspi", comment: text(d.comment, 1e3), checks: [], photos: [], review: null, created: Date.now() };
     for (const x of this.db.cat.products) {
       const n = Math.round(+d.products?.[x.id] || 0);
-      if (n > 0 && x.on !== false) {
+      if (n > 0 && x.on !== false && x.buy !== false) {
         if (x.stock < n) err("stock");
         (o.products ||= {})[x.id] = n;
       }
@@ -1091,7 +1101,7 @@ var Server = class {
     if (!this.S.bot.on) err("closed");
     if (st && (typeof st !== "object" || JSON.stringify(st).length > 3e3 || st.d && typeof st.d !== "object")) st = null;
     if (st?.d) {
-      for (const k of ["items", "extras", "products", "equip"]) if (typeof st.d[k] !== "object") st.d[k] = {};
+      for (const k of ["items", "extras", "products", "equip", "use"]) if (typeof st.d[k] !== "object") st.d[k] = {};
     }
     if (st?.d?.date && !DAY.test(st.d.date)) st = null;
     const r = this.talk(m, st, null, lang2 === "kk" ? "kk" : "ru");
@@ -1552,14 +1562,16 @@ var Server = class {
     const i = l.findIndex((x) => x.id === id);
     if (i >= 0) l.splice(i, 1);
   }
-  api_a_service_save({ id, title, short, perk, list, hours, photo, crew, crewArea, price }) {
+  api_a_service_save({ id, title, short, perk, list, hours, photo, crew, crewArea, price, perM2, bath, on }) {
     const l = this.db.cat.services, ti = two(title, 80);
     if (ti.ru.length < 2) err("empty");
     const a = +hours?.[0], b = +hours?.[1];
     if (!(a >= 0.5 && b >= a && b <= 13)) err("hours");
     const x = { title: ti, short: two(short, 120), perk: two(perk, 80), list: (Array.isArray(list) ? list : []).slice(0, 30).map((v) => two(v, 160)).filter((v) => v.ru), hours: [a, b], photo: this.img(photo) || "icons/ph-regular.webp", crew: int(crew || 1, 1, 10), crewArea: int(crewArea || 110, 10, 9999) };
-    if (id) this.put(l, id, x);
-    else this.put(l, "", { kind: "area", on: true, price: int(price, 1, 1e7), perM2: 0, bath: 0, ...x }, "s");
+    for (const [k, v] of Object.entries({ price, perM2, bath })) if (v !== void 0 && v !== "") x[k] = int(v, k === "price" ? 1 : 0, 1e7);
+    if (on !== void 0) x.on = !!on;
+    if (!id && !x.price) err("price");
+    return pick(this.put(l, id, id ? x : { kind: "area", on: true, perM2: 0, bath: 0, ...x }, "s"), "id");
   }
   api_a_item_save({ list, id, title, price, hours, max, unit, del }) {
     const l = { extras: this.db.cat.extras, furniture: this.db.cat.furniture }[list] || err("missing");
@@ -1568,12 +1580,23 @@ var Server = class {
     if (ti.ru.length < 2) err("empty");
     this.put(l, id, { title: ti, price: int(price, 0, 1e7), hours: Math.min(12, Math.max(0, +hours || 0)), ...list === "extras" ? { max: int(max || 1, 1, 50) } : { unit: unit === "m2" ? "m2" : "pc" } }, "x");
   }
-  api_a_product_save({ id, title, text: t2, price, stock, on, photo, del }) {
+  // buy: клиент покупает товар. use: клиент выбирает средство для своей уборки, usePrice: цена за одну уборку, 0 — без доплаты. code: штрихкод.
+  // Если поля нет в запросе, старое значение остаётся.
+  api_a_product_save({ id, title, text: t2, price, stock, on, photo, code, buy, use, usePrice, del }) {
     const l = this.db.cat.products;
     if (del) return this.drop(l, id);
-    const ti = two(title, 80);
+    const old = id ? l.find((x) => x.id === id) || err("missing") : {}, ti = two(title, 80);
     if (ti.ru.length < 2) err("empty");
-    this.put(l, id, { title: ti, text: two(t2, 500), price: int(price, 1, 1e7), stock: int(stock, 0, 1e5), on: on !== false, photo: this.img(photo) }, "g");
+    buy = buy === void 0 ? old.buy !== false : !!buy;
+    use = use === void 0 ? !!old.use : !!use;
+    if (!buy && !use) err("mode");
+    if (usePrice === void 0) usePrice = old.usePrice ?? "";
+    if (use && String(usePrice ?? "").trim() === "") err("usePrice");
+    usePrice = int(usePrice || 0, 0, 1e7, "usePrice");
+    code = code === void 0 ? old.code || "" : text(code, 40).replace(/\s/g, "");
+    if (!/^[\w-]*$/.test(code)) err("code");
+    if (code && l.some((x) => x.code === code && x.id !== id)) err("dup");
+    return pick(this.put(l, id, { title: ti, text: two(t2, 500), price: buy ? int(price, 1, 1e7) : int(price || 0, 0, 1e7), stock: int(stock, 0, 1e5), on: on === void 0 ? old.on !== false : on !== false, photo: photo === void 0 ? old.photo || "" : this.img(photo), code, buy, use, usePrice }, "g"), "id");
   }
   api_a_equip_save({ id, title, price, unit, services, on, del }) {
     const l = this.db.cat.equipment;
