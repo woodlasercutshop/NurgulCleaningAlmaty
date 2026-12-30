@@ -16,7 +16,7 @@ public class WakeReceiver extends BroadcastReceiver {
     if (!again && vapid.equals(s.getString("vapid", "")) && !url.isEmpty() && now - s.getLong("wakeAt", 0) < 604800000L) { Context a = c.getApplicationContext(); new Thread(() -> tell(a, url)).start(); return; }
     s.edit().putString("vapid", vapid).remove("wake").putLong("askAt", now).commit();
     try {
-      c.sendBroadcast(new Intent("com.google.iid.TOKEN_REQUEST").setPackage("com.google.android.gms").putExtra("scope", "GCM").putExtra("sender", vapid).putExtra("subscription", vapid).putExtra("X-subscription", vapid)
+      c.sendBroadcast(new Intent("com.google.iid.TOKEN_REQUEST").setPackage("com.google.android.gms").putExtra("scope", "GCM").putExtra("sender", vapid).putExtra("subscription", vapid).putExtra("X-subscription", vapid).putExtra("X-scope", "GCM")
         .putExtra("subtype", "wp:nurgul").putExtra("X-subtype", "wp:nurgul").putExtra("kid", "0:nurgul").putExtra("appid", iid(c)).putExtra("X-appid", iid(c)).putExtra("app", PendingIntent.getBroadcast(c, 0, new Intent().setPackage(c.getPackageName()), PendingIntent.FLAG_IMMUTABLE)));
     } catch (Exception ignored) { }
   }
