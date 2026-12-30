@@ -11,7 +11,7 @@ print('людей после:', n.sql('select count(*) from nurgul.users;'))
 print('=== новая версия приложения'); cur = os.path.realpath(n.LIB + '/srv/current')
 for f in ('core.mjs', 'schema.sql'): shutil.copy('new/' + f, cur + '/' + f)
 n.run('systemctl', 'restart', 'nurgul.service'); print('работает:', n.healthy())
-ask = lambda a, p=None, t=None: json.loads(n.http('POST', json.dumps({'a': a, 'p': p or {}, 't': t}).encode()).split(b'\r\n\r\n', 1)[1])
+ask = lambda a, p=None, t=None: json.loads(subprocess.run(['curl', '-s', '--unix-socket', n.SOCK, 'http://x/', '-d', json.dumps({'a': a, 'p': p or {}, 't': t})], capture_output=True, text=True).stdout)
 print('ключ:', len(ask('push_key').get('pub') or ''))
 # устройство с настоящим адресом Google: ответ службы виден в журнале
 import hashlib; tok = 'x' * 40; sid = hashlib.sha256(tok.encode()).hexdigest(); uid = n.sql("select id from nurgul.users where role = 'developer';")
