@@ -25,11 +25,11 @@ export const say = l => { if (!voice() || !l.length || (N && nat().notif)) retur
 const key = () => `${session.token?.slice(-16)}.${lang}`;
 const un = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 // Сигнал Google будит приложение, если телефон остановил его. Нужен выход сервера в интернет.
-const wake = async () => { if (pub) return; pub = (await api('push_key').catch(() => ({}))).pub || null; if (pub) N.wake(pub); };
+const wake = async again => { if (pub && !again) return; pub ||= (await api('push_key').catch(() => ({}))).pub || null; if (pub) N.wake(pub); };
 // Вызывается при запуске, после входа и после смены языка. Сервер узнаёт устройство и язык.
 export async function sync(force) {
   if (!session.token || !session.user) return;
-  if (N) { const s = nat(); if (!force && s.link && store.get('bell') === key()) return wake(); const r = await api('push_save', { kind: 'app', lang }); N.link(r.bell, String(r.last), new URL(globalThis.NK.api, location.href).href, lang); N.voice(voice()); store.set('bell', key()); return wake(); }
+  if (N) { const s = nat(); if (!force && s.link && store.get('bell') === key()) return wake(); const r = await api('push_save', { kind: 'app', lang }); N.link(r.bell, String(r.last), new URL(globalThis.NK.api, location.href).href, lang); N.voice(voice()); store.set('bell', key()); return wake(true); }
   if (!can()) return; if (pub === undefined) pub = (await api('push_key').catch(() => ({}))).pub || null; if (!pub || Notification.permission !== 'granted') return;
   const reg = await navigator.serviceWorker.ready, k = un(pub); sub = await reg.pushManager.getSubscription();
   if (sub && String(new Uint8Array(sub.options.applicationServerKey || [])) !== String(k)) { await sub.unsubscribe(); sub = null; }

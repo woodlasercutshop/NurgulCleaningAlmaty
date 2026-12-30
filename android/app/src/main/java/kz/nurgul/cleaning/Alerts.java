@@ -22,7 +22,7 @@ final class Alerts {
   private static final AudioAttributes VOICE = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
   static boolean voice(Context c) { return App.prefs(c).getBoolean("voice", true); }
 
-  private static Uri sound(Context c, String key) { int id = c.getResources().getIdentifier(key, "raw", c.getPackageName()); return id == 0 ? null : Uri.parse("android.resource://" + c.getPackageName() + "/" + id); }
+  private static Uri sound(Context c, String key) { int id = c.getResources().getIdentifier(key, "raw", c.getPackageName()); return id == 0 ? null : Uri.parse("android.resource://" + c.getPackageName() + "/raw/" + key); }
   private static String kind(JSONObject d) { String v = d.optString("v"); return KINDS.contains(v) ? v : "news"; }
   /** Канал фразы. quiet: ещё одно уведомление той же минуты, без звука. */
   private static String channel(Context c, String v, String text, boolean quiet) {

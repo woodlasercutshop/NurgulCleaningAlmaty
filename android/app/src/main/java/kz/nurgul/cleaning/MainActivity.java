@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
   /** Экран «Автозапуск» телефонов Xiaomi, Oppo, Vivo, Huawei. */
   private Intent auto() {
     String[][] l = {{"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"}, {"com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"}, {"com.oplus.safecenter", "com.oplus.safecenter.startupapp.view.StartupAppListActivity"}, {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"}, {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"}, {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"}};
-    for (String[] x : l) { Intent i = new Intent().setComponent(new ComponentName(x[0], x[1])); if (i.resolveActivity(getPackageManager()) != null) return i; } return null;
+    for (String[] x : l) { Intent i = new Intent().setComponent(new ComponentName(x[0], x[1])); if (getPackageManager().resolveActivity(i, 0) != null) return i; } return null;
   }
   private void js(String s) { runOnUiThread(() -> web.evaluateJavascript(s, null)); }
   private void outside(Uri u) {
